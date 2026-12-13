@@ -12,6 +12,7 @@ What changed from the original plan, and the problems hit at each stage. Updated
 | 2 | Download the rules by hand and record them | `src/download.py` downloads all five parts from the eCFR API for a given date and writes `data/sources.csv` | Re-downloading before each test run (a risk mitigation in the requirements) becomes one command, and anyone can get the same files. |
 | 3 | Split the text into chunks of up to 300 words | Read sections straight from the XML's structure, then split each into chunks of up to 300 words | eCFR marks every section, so nothing has to be found by matching headings, as it would in a PDF. |
 | 3 | Load every section and appendix | Part 382's two appendices are left out | Appendix A is only images of a reporting form, and Appendix B maps old section numbers to new ones. Neither answers a traveler's question, and B would add noise to search. |
+| 4 | Keyword search (BM25) over each chunk's text | BM25 over the heading path plus the text, with word stems and no synonym list | The heading path names the topic ("Refunding fare for flights cancelled...") more directly than the text often does. A synonym list would make keyword search look better than it is before the stage 7 comparison. |
 
 ## Problems and fixes
 
@@ -36,3 +37,12 @@ What changed from the original plan, and the problems hit at each stage. Updated
 - **Nothing is lost.** For every section, the words kept equal the words in the section's text, minus its heading, source note and approval note (a check run by hand during this stage).
 - **Part 382 is two-thirds of the text.** It has 76 of the 114 sections and 145 of the 212 chunks, so a test set drawn evenly from sections would mostly ask about disability rights. Stage 6 should pick questions by topic, not by section.
 - **Result:** 114 sections, 212 chunks, 17 to 299 words each (median 228). Every chunk has a citation and a latest-change date. 8 automated checks pass.
+
+### Stage 4: Keyword search
+
+- **Everyday words miss the rules' words.** "My bag was lost on a domestic flight. What is the most the airline has to pay?" doesn't find the liability limit (14 CFR 254.4): the rule says "liability", not "pay", and the top 5 are about refunding bag fees (260.5). "How long can they keep us on the plane on the tarmac?" ranks 382.45 first on the word "keep" alone, because the rules say "aircraft", not "plane"; the tarmac-delay section (259.4) comes third. Not fixed on purpose: this is the gap the stage 7 embedding comparison is meant to measure.
+- **Long sections about who a rule applies to rank high.** "My flight was cancelled. Do I get my money back?" finds the refund rule (260.6) second, but 382.7 (who the disability rules apply to) takes 2 of the 5 places because it discusses flights at length.
+- **Search always returns something.** "Does Delta give meal vouchers for a 2-hour delay?" returns refund and passenger-rights-summary sections. Declining out-of-scope questions is stage 5's job, not search's.
+- **One section can fill most of the results.** 260.5 took 4 of 5 places for the lost-bag question. As before, a limit per section is something to compare in stage 7.
+- **The smoke checks use the rules' own wording,** so they only show that search works at all. Those questions stay out of the stage 6 test set.
+- **Result:** 212 chunks indexed in about 0.6 seconds; about 0.2 ms per question. 18 automated checks pass (10 for search).
