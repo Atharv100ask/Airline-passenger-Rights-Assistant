@@ -5,10 +5,20 @@ An assistant that answers travelers' questions about their rights when a flight 
 ## Status
 
 - [x] Stage 1: Requirements and user stories ([docs/requirements.md](docs/requirements.md), [docs/user_stories.md](docs/user_stories.md))
-- [ ] Stage 2: Download the rules and record their dates
+- [x] Stage 2: Download the rules and record their dates (`src/download.py`, which writes [data/sources.csv](data/sources.csv); the XML files themselves aren't in the repo)
 - [ ] Stage 3: Extract text and split it by section
 - [ ] Stage 4: Keyword search
 - [ ] Stage 5: LLM answers with citations
 - [ ] Stage 6: Test set and scores
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
+
+## Run it
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python src/download.py --date 2026-12-10
+```
+
+This saves the five parts as XML in `data/raw/` and records them in `data/sources.csv`. Leave out `--date` to get eCFR's latest version.
