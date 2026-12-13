@@ -14,6 +14,7 @@ How it works:
 
 Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 minutes)
       .venv/bin/python src/run_tests.py --search-only   search hit rate only, no model calls
+      .venv/bin/python src/run_tests.py --setup hybrid  use another search setup (stage 7)
       .venv/bin/python src/run_tests.py --trial         run even if questions are unchecked;
                                                         results are marked as a trial
 """
@@ -32,7 +33,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
 import answer as A
-from search import KeywordSearch
+from retrieval import SETUPS, make_engine
 
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "eval" / "questions.csv"
@@ -117,7 +118,7 @@ def write_csv(rows, path):
         w.writerows(rows)
 
 
-def write_sheet(rows, summary, path, model, search_only=False, trial=False):
+def write_sheet(rows, summary, path, model, search_only=False, trial=False, setup="keyword"):
     """Results tab (one row per question, with a hand_score dropdown) and a Summary tab whose
     formulas count from the Results tab, so the summary updates as hand scores are entered."""
     wb = Workbook()
@@ -169,6 +170,7 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False):
     s.append([])
     s.append(["Model", model if not search_only else "none (search only)"])
     s.append(["Run", path.stem])
+    s.append(["Search setup", setup])
     if trial:
         s.append(["TRIAL", "Some questions weren't checked by hand; these results don't count."])
     s.append(["Questions", f"{summary['answers']} answer, {summary['declines']} decline"])
@@ -217,6 +219,8 @@ def main():
     parser = argparse.ArgumentParser(description="Run and score the test set.")
     parser.add_argument("--trial", action="store_true",
                         help="run even if some questions are unchecked; results are named and marked as a trial")
+    parser.add_argument("--setup", choices=SETUPS, default="keyword",
+                        help="search setup to use (default keyword)")
     parser.add_argument("--search-only", action="store_true",
                         help="score search hit rate only, without calling the model")
     parser.add_argument("--pause", type=float, default=PAUSE,
@@ -232,7 +236,7 @@ def main():
         sys.exit(f"{len(missing)} questions aren't marked checked = yes in {QUESTIONS.name}: "
                  f"{', '.join(missing)}. Check them by hand first (docs/test_plan.md).")
 
-    engine = KeywordSearch()
+    engine = make_engine(args.setup)
     client = None
     if not args.search_only:
         A.load_env()
@@ -241,13 +245,13 @@ def main():
 
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
-    name = f"search_{stamp}" if args.search_only else f"run_{stamp}"
+    name = f"search_{args.setup}_{stamp}" if args.search_only else f"run_{args.setup}_{stamp}"
     if args.trial and missing:
         name = f"trial_{name}"
     summary = summarize(rows)
     write_csv(rows, RESULTS / f"{name}.csv")
     write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only,
-                trial=bool(args.trial and missing))
+                trial=bool(args.trial and missing), setup=args.setup)
 
     print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
     if not args.search_only:

@@ -20,6 +20,7 @@ How it works:
 
 Run:  .venv/bin/python src/answer.py "My flight was cancelled. Do I get my money back?"
       add --show-passages to print the passages the answer was based on (FR-6)
+      add --setup hybrid (or embedding, reranked) to use another search setup (stage 7)
 Needs GROQ_API_KEY in .env (copy .env.example).
 """
 
@@ -289,10 +290,13 @@ def main():
     parser.add_argument("-k", type=int, default=K, help=f"search results to use (default {K})")
     parser.add_argument("--id", default="", help="question ID to put in the log, e.g. Q01")
     parser.add_argument("--show-passages", action="store_true", help="print the passages sent")
+    parser.add_argument("--setup", default="keyword",
+                        help="search setup: keyword, embedding, hybrid or reranked (default keyword)")
     args = parser.parse_args()
 
     try:
-        result = answer(args.question, k=args.k, question_id=args.id)
+        from retrieval import make_engine
+        result = answer(args.question, engine=make_engine(args.setup), k=args.k, question_id=args.id)
     except groq.AuthenticationError:
         sys.exit("The API key was rejected. Check GROQ_API_KEY in .env.")
     except groq.APIConnectionError:

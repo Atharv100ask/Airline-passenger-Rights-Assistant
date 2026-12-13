@@ -17,6 +17,7 @@ What changed from the original plan, and the problems hit at each stage. Updated
 | 5 | The model writes the whole reply | The model writes only the answer and sets flags; declines, "not found", next steps, sources and the disclaimer are fixed text added by code | Fixed wording can be checked once against the rules and can't drift between runs. It also makes the scoring of declines and next steps unambiguous. |
 | 6 | Score every measure by hand in Excel | The runner scores six measures by script; only answer accuracy is scored by hand, against key points written into the test set before any run | Script scoring gives the same result every time and is quick to rerun for stage 7's comparisons. Hand scoring stays where judgment is needed, and the key points fix the standard before the answers are seen. |
 | 7 | Compare keyword and embedding search | Compare four setups: keyword, embedding, hybrid (both lists merged with reciprocal rank fusion) and reranked (a reranking model re-scores hybrid's top 20 and keeps the best 5) | Hybrid is the usual design in production retrieval and adds little code once both searches exist. Reranking is the most common next step for improving RAG search, and it targets the stage 4 misses where the right section ranks just outside the top 5; a small reranking model runs locally, with no API cost. With only 114 sections it may not help, and that would be reported too. With 15 answer questions, a difference of 2 or 3 questions is noise, so the results decide what gets claimed. |
+| 7 | A reranking model, unspecified | Small general-purpose models that run on the laptop through fastembed: BAAI/bge-small-en-v1.5 for embeddings and Xenova/ms-marco-MiniLM-L-12-v2 for reranking | No API key or cost, about 200 MB in all, fast on a laptop. Larger models exist, but trying several and keeping the best on 15 questions would tune the choice to this test set. |
 
 ## To do
 
@@ -83,3 +84,15 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - D03 (bag lost on a New York-Tokyo flight) wasn't declined; it answered about refunding the bag fee instead.
 - **Decision: the official run comes last.** Trial runs will be used while the rest is built, and the official run happens once everything is finished. Since changes made after seeing trial results are tuned on these same 20 questions, a few new questions written before the official run would show whether the improvements carry over.
 - **Result:** test set, test plan (`docs/test_plan.md`), runner (`src/run_tests.py`) and scoring sheet built. 38 automated checks pass (6 for the runner and the test set file); they use the fake client, so they make no API calls.
+
+### Stage 7: Search comparison (in progress)
+
+- **No setup beats keyword search on this trial.** Search hit rate on the 15 answer questions (`results/trial_search_compare_20261213-1655.csv`, questions not yet hand-checked): keyword 11, embedding 10, hybrid 11, reranked 11. With 15 questions, a difference of one question is noise.
+- **Each setup fixes some questions and breaks others.**
+  - Embedding search found the service-dog paperwork rule (A13, 382.75) that keyword search missed, but lost who Part 382 covers (A04) and the 24-hour cancellation rule (A08).
+  - Hybrid got A04 back but still missed A08.
+  - Reranking got both back but dropped the connection-assistance rule (A12, 382.91), ranking wheelchair-stowage sections above it.
+- **Two questions fail in every setup.** A14 ("doctor's note" because of a wheelchair): the word "wheelchair" pulls every setup toward wheelchair sections, and none connects "doctor's note" with "medical certificate" (382.23). A11 (most the airline must pay for a lost suitcase): every setup goes to bag-fee refunds (260.5) instead of the liability limit (254.4).
+- **A05 (20-seat plane) misses in every setup too,** but the answer still comes out right because 250.2 is added as "who this covers" context (stage 5).
+- **Speed:** the first embedding run takes about 25 seconds to turn the 212 chunks into vectors; they're saved, so later runs take about a second per question. Reranking adds about a second.
+- **Open:** answer runs with each setup, and the plain-LLM baseline, which isn't built yet.
