@@ -43,7 +43,7 @@ Answer accuracy is judged against the key points, not against how the answer is 
 .venv/bin/python src/run_tests.py
 ```
 
-- **Questions:** the runner refuses to start until every question is marked `checked = yes`.
+- **Questions:** the runner refuses to start until every question is marked `checked = yes`. `--trial` runs anyway for a quick look; its files are named `trial_...` and marked in the sheet, and they don't count toward the targets.
 - **Rate limits:** it pauses between questions to stay under Groq's free-tier limit (about 2 questions a minute), and waits and retries when the limit is hit. A 20-question run takes about 10 minutes.
 - **Output:** each run writes `results/run_<date-time>.csv` and a scoring sheet, `results/run_<date-time>.xlsx`. Fill in the `hand_score` column in the sheet; the Summary tab then shows every measure against its target.
 - **Search only:** `--search-only` scores search hit rate without calling the model. It's free and instant, which is useful for the stage 7 search comparison.
