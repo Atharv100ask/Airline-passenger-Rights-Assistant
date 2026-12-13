@@ -16,6 +16,13 @@ What changed from the original plan, and the problems hit at each stage. Updated
 | 5 | Send the top 5 search results to the model | Also send the first chunk of each matching part's "who this applies to" section | Search rarely returns those sections, and FR-11 needs them: without 250.2 the model can't know bumping rules cover only aircraft with 30 or more seats. |
 | 5 | The model writes the whole reply | The model writes only the answer and sets flags; declines, "not found", next steps, sources and the disclaimer are fixed text added by code | Fixed wording can be checked once against the rules and can't drift between runs. It also makes the scoring of declines and next steps unambiguous. |
 
+## To do
+
+- **Wait and retry when Groq's rate limit is hit.** The free tier for `openai/gpt-oss-120b` allows 8,000 tokens per minute and 200,000 per day. At about 3,300 tokens per question, that's about 2 questions a minute and 60 a day. A "429 Too Many Requests" reply currently stops the script; it should wait the `retry-after` time and try again. Needed before the stage 6 test runner. Check the current numbers at console.groq.com/settings/limits.
+- **Budget test runs.** One 20-question run takes about 10 minutes and a third of the daily token limit; stage 7's comparisons (two search setups plus the plain-LLM baseline) take about a full day's limit.
+- **Use a project-only Groq key.** Create a key just for this project in the Groq console, so it can be deleted without affecting anything else. Replace it if it's ever pasted anywhere public.
+- **Before any public demo (stage 9):** keep the key in the host's secret settings, never in the code; cap questions per visitor (about 10); consider a shared password; reject very long questions; show "busy, try again in a minute" when the rate limit is hit; log no visitor details.
+
 ## Problems and fixes
 
 ### Stage 1: Requirements and user stories
@@ -51,7 +58,7 @@ What changed from the original plan, and the problems hit at each stage. Updated
 
 ### Stage 5: LLM answers with citations
 
-- **Not run against the real API yet.** There's no Groq API key in `.env` yet, so no question has been answered by the model. Everything around the model (passages, request, citation check, fixed wording, log) is checked with a stand-in client by 14 automated checks. **Open:** the first real run, and checking its cost against NFR-3.
+- **First real run (2026-12-13).** "My flight was cancelled. Do I get my money back?" cited 14 CFR 260.6 correctly but left out that not responding to an offer also triggers a refund (260.6(a)(2)(iii)) and who the rule covers (FR-11), and cited the section only in the sources list, not inline. "Does Delta give meal vouchers for a 2-hour delay?" was declined correctly. About 2,800 to 3,200 input and 260 to 550 output tokens, under $0.001 and 2 seconds per question.
 - **The rules contain an outdated DOT web address.** 14 CFR 382.159 still tells people to complain at airconsumer.ost.dot.gov. The next steps name DOT's Aviation Consumer Protection office instead of giving an address from the rules.
 - **The model could cite a section it wasn't given,** for example from its general knowledge. The citation check flags such sections on screen and in the log (`unsupported_citations`) instead of hiding them, so they count against citation accuracy in stage 6.
 - **Next steps are shown whenever the question is about something that went wrong,** even when the question is declined (for example, "Should I sue the airline over my cancelled flight?"). Contacting the airline and DOT is still useful advice there.
