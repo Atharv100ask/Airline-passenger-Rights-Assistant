@@ -139,17 +139,17 @@ As a business analyst, I want a hand-checked test set with target scores, so tha
 
 ## Later
 
-### US-13: Compare keyword and embedding search
+### US-13: Compare search setups, including reranking
 
-As a business analyst, I want keyword and embedding search compared on the same test set, so that the choice between them is based on evidence.
+As a business analyst, I want four search setups compared on the same test set, so that the choice between them is based on evidence.
 
 **Covers:** Section 8 · **Priority:** Medium
 
 **Acceptance criteria**
 
-- Given both setups run on the same questions, then I can report search hit rate, then answer scores, for each.
-- Given the results, then I can list which questions each setup got right that the other missed.
-- Given the same 15 answer questions run through a plain LLM with no search, then its answer accuracy is reported beside both setups' scores.
+- Given the four setups (keyword; embedding; hybrid, which merges the two ranked lists with reciprocal rank fusion; and reranked, where a reranking model re-scores hybrid's top 20 and keeps the best 5) run on the same questions, then I can report search hit rate, then answer scores, for each.
+- Given the results, then I can list which questions each setup got right that the others missed.
+- Given the same 15 answer questions run through a plain LLM with no search, then its answer accuracy is reported beside all four setups' scores.
 
 ### US-14: Write a findings memo for non-technical readers
 

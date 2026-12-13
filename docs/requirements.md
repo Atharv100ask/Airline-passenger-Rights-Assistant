@@ -110,6 +110,8 @@ These targets are set before the first test run, so "good enough" is decided bef
 
 **Baseline.** The same 15 answer questions are also run through a plain LLM with no search (the same model, no passages) and scored the same way. Claims that the assistant beats asking an LLM directly rest only on this comparison.
 
+**Search comparison (stage 7).** Four search setups are compared on the same questions: keyword search (BM25); embedding search; hybrid, which merges the two ranked lists; and reranked, where a reranking model re-scores hybrid's top 20 and sends the best 5 to the LLM. Search hit rate is compared first, since it needs no LLM calls; answer scores follow. With 15 answer questions, a difference of 2 or 3 questions between setups can be chance, so a setup is only called better if the difference holds up question by question.
+
 How each measure is scored is described in [test_plan.md](test_plan.md) (written in stage 6). Reading level is computed by a script and recorded in the Excel scoring sheet.
 
 ## 9. Assumptions
