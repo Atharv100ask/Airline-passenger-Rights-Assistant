@@ -13,6 +13,8 @@ What changed from the original plan, and the problems hit at each stage. Updated
 | 3 | Split the text into chunks of up to 300 words | Read sections straight from the XML's structure, then split each into chunks of up to 300 words | eCFR marks every section, so nothing has to be found by matching headings, as it would in a PDF. |
 | 3 | Load every section and appendix | Part 382's two appendices are left out | Appendix A is only images of a reporting form, and Appendix B maps old section numbers to new ones. Neither answers a traveler's question, and B would add noise to search. |
 | 4 | Keyword search (BM25) over each chunk's text | BM25 over the heading path plus the text, with word stems and no synonym list | The heading path names the topic ("Refunding fare for flights cancelled...") more directly than the text often does. A synonym list would make keyword search look better than it is before the stage 7 comparison. |
+| 5 | Send the top 5 search results to the model | Also send the first chunk of each matching part's "who this applies to" section | Search rarely returns those sections, and FR-11 needs them: without 250.2 the model can't know bumping rules cover only aircraft with 30 or more seats. |
+| 5 | The model writes the whole reply | The model writes only the answer and sets flags; declines, "not found", next steps, sources and the disclaimer are fixed text added by code | Fixed wording can be checked once against the rules and can't drift between runs. It also makes the scoring of declines and next steps unambiguous. |
 
 ## Problems and fixes
 
@@ -46,3 +48,14 @@ What changed from the original plan, and the problems hit at each stage. Updated
 - **One section can fill most of the results.** 260.5 took 4 of 5 places for the lost-bag question. As before, a limit per section is something to compare in stage 7.
 - **The smoke checks use the rules' own wording,** so they only show that search works at all. Those questions stay out of the stage 6 test set.
 - **Result:** 212 chunks indexed in about 0.6 seconds; about 0.2 ms per question. 18 automated checks pass (10 for search).
+
+### Stage 5: LLM answers with citations
+
+- **Not run against the real API yet.** There's no API key in the project yet, so no question has been answered by the model. Everything around the model (passages, request, citation check, fixed wording, log) is checked with a stand-in client by 14 automated checks. **Open:** the first real run, and checking its cost against NFR-3.
+- **The rules contain an outdated DOT web address.** 14 CFR 382.159 still tells people to complain at airconsumer.ost.dot.gov. The next steps name DOT's Aviation Consumer Protection office instead of giving an address from the rules.
+- **The model could cite a section it wasn't given,** for example from its general knowledge. The citation check flags such sections on screen and in the log (`unsupported_citations`) instead of hiding them, so they count against citation accuracy in stage 6.
+- **Next steps are shown whenever the question is about something that went wrong,** even when the question is declined (for example, "Should I sue the airline over my cancelled flight?"). Contacting the airline and DOT is still useful advice there.
+- **Only the first chunk of 382.7 is added.** It has three chunks; the first covers both U.S. and foreign airlines. Adding all three would make every disability question's request about 500 words longer.
+- **Model and settings:** Claude Opus 5.5 at medium effort, with JSON output fixed by a schema. Server-side fallback is on: if the model declines a request for safety reasons, the API retries it on another model. The model can be changed with `ANSWER_MODEL` in `.env`, which stage 7 can use to compare cost and quality.
+- **Estimated cost:** a request is about 1,850 to 2,000 words (about 2,500 to 2,700 input tokens), roughly 1 cent of input. Output, including the model's thinking, is likely 1 to 4 cents, so the 5-cent target (NFR-3) may be tight. The log records tokens and estimated cost for every question.
+- **Result:** `src/answer.py` answers one question per run and appends it to `logs/answers.csv`. 32 automated checks pass (14 for answers).

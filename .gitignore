@@ -5,6 +5,9 @@
 data/raw/
 data/processed/
 
+# Answer logs from local runs
+logs/
+
 # Python
 __pycache__/
 *.pyc
