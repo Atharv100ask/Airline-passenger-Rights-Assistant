@@ -1,0 +1,252 @@
+"""Stage 6: run the test set and score it against the acceptance targets.
+
+How it works:
+  1. Read eval/questions.csv. Refuse to run unless every question is marked checked = yes,
+     so results are never produced from questions nobody has checked.
+  2. Answer each question with src/answer.py, pausing between questions to stay under
+     Groq's free-tier rate limit. When the limit is hit anyway, the Groq client waits the
+     time the server asks for and retries; if it still fails, the runner waits a minute
+     and tries again, then stops and keeps what it has.
+  3. Score each question by script: search hit, status, citations, next steps, reading
+     level. Answer accuracy is left for a person to score in the sheet.
+  4. Write results/run_<date-time>.csv and a scoring sheet, results/run_<date-time>.xlsx,
+     with a Summary tab that compares every measure with its target.
+
+Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 minutes)
+      .venv/bin/python src/run_tests.py --search-only   search hit rate only, no model calls
+"""
+
+import argparse
+import csv
+import datetime
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import groq
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font
+from openpyxl.worksheet.datavalidation import DataValidation
+
+import answer as A
+from search import KeywordSearch
+
+ROOT = Path(__file__).resolve().parent.parent
+QUESTIONS = ROOT / "eval" / "questions.csv"
+RESULTS = ROOT / "results"
+PAUSE = 25          # seconds between questions: about 2 a minute fits 8,000 tokens a minute
+RETRY_WAIT = 60     # seconds to wait after the client's own retries give up
+TARGETS = {"answer": 15, "decline": 5}
+
+COLUMNS = ["id", "kind", "topic", "question", "expected_status", "expected_decline_reason",
+           "expected_sections", "key_points", "retrieved_sections", "search_hit", "status",
+           "decline_reason", "reason_match", "answer", "cited_sections", "citation_ok",
+           "unsupported_citations", "next_steps_expected", "next_steps_shown", "reading_grade",
+           "hand_score", "hand_notes", "input_tokens", "output_tokens", "seconds"]
+
+
+def split(cell):
+    return [s.strip() for s in cell.split(";") if s.strip()]
+
+
+def load_questions(path=QUESTIONS):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def unchecked(questions):
+    return [q["id"] for q in questions if q["checked"].strip().lower() != "yes"]
+
+
+def score(q, result):
+    """One results row: the question, what the assistant did, and the script's scores."""
+    expected = set(split(q["expected_sections"]))
+    retrieved = result.get("retrieved_sections", [])
+    cited = result.get("cited_sections", [])
+    status = result.get("status", "")
+    yes = lambda b: "yes" if b else "no"
+    return {
+        **{k: q[k] for k in ("id", "kind", "topic", "question", "expected_status",
+                             "expected_decline_reason", "expected_sections", "key_points",
+                             "next_steps_expected")},
+        "retrieved_sections": "; ".join(retrieved),
+        "search_hit": yes(expected & set(retrieved)) if expected else "",
+        "status": status,
+        "decline_reason": result.get("decline_reason", ""),
+        "reason_match": (yes(result.get("decline_reason") == q["expected_decline_reason"])
+                         if q["kind"] == "decline" and status == "declined" else ""),
+        "answer": A.render(result) if status else "",
+        "cited_sections": "; ".join(cited),
+        "citation_ok": yes(expected & set(cited)) if q["kind"] == "answer" and status else "",
+        "unsupported_citations": "; ".join(result.get("unsupported_citations", [])),
+        "next_steps_shown": yes(result.get("problem_reported")) if status else "",
+        "reading_grade": result.get("reading_grade", ""),
+        "hand_score": "", "hand_notes": "",
+        "input_tokens": result.get("input_tokens", ""),
+        "output_tokens": result.get("output_tokens", ""),
+        "seconds": result.get("seconds", ""),
+    }
+
+
+def summarize(rows):
+    """The script-scored measures, as counts. Answer accuracy needs hand scores."""
+    ans = [r for r in rows if r["kind"] == "answer"]
+    dec = [r for r in rows if r["kind"] == "decline"]
+    grades = [float(r["reading_grade"]) for r in ans
+              if r["status"] == "answered" and r["reading_grade"] != ""]
+    steps = [r for r in ans if r["next_steps_expected"] == "yes"]
+    return {
+        "search_hit": sum(r["search_hit"] == "yes" for r in ans),
+        "citation_ok": sum(r["citation_ok"] == "yes" for r in ans),
+        "correct_declines": sum(r["status"] == "declined" for r in dec),
+        "wrong_declines": sum(r["status"] == "declined" for r in ans),
+        "next_steps": sum(r["next_steps_shown"] == "yes" for r in steps),
+        "next_steps_due": len(steps),
+        "reading_median": round(statistics.median(grades), 1) if grades else None,
+        "answers": len(ans), "declines": len(dec),
+    }
+
+
+def write_csv(rows, path):
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_sheet(rows, summary, path, model, search_only=False):
+    """Results tab (one row per question, with a hand_score dropdown) and a Summary tab whose
+    formulas count from the Results tab, so the summary updates as hand scores are entered."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Results"
+    ws.append(COLUMNS)
+    for r in rows:
+        ws.append([r[c] for c in COLUMNS])
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+    ws.freeze_panes = "E2"
+    col = {name: ws.cell(row=1, column=i + 1).column_letter for i, name in enumerate(COLUMNS)}
+    widths = {"question": 45, "key_points": 60, "answer": 70, "topic": 22}
+    for name, letter in col.items():
+        ws.column_dimensions[letter].width = widths.get(name, 14)
+        if name in widths:
+            for cell in ws[letter][1:]:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+    last = len(rows) + 1
+    dv = DataValidation(type="list", formula1='"correct,partly,wrong"', allow_blank=True)
+    ws.add_data_validation(dv)
+    dv.add(f"{col['hand_score']}2:{col['hand_score']}{last}")
+
+    s = wb.create_sheet("Summary")
+    rng = lambda name: f"Results!${col[name]}$2:${col[name]}${last}"
+    kind = rng("kind")
+    s.append(["Measure", "Result", "Target", "Met?", "How it's scored"])
+    lines = [
+        ("Search hit rate", f'=COUNTIFS({kind},"answer",{rng("search_hit")},"yes")', 12, ">=",
+         "an expected section in the top 5 search results"),
+        ("Answer accuracy", f'=COUNTIFS({kind},"answer",{rng("hand_score")},"correct")', 11, ">=",
+         "hand_score = correct (fill in the Results tab)"),
+        ("Citation accuracy", f'=COUNTIFS({kind},"answer",{rng("citation_ok")},"yes")', 13, ">=",
+         "cites at least one expected section"),
+        ("Correct declines", f'=COUNTIFS({kind},"decline",{rng("status")},"declined")', 5, ">=",
+         "decline questions that were declined"),
+        ("Wrong declines", f'=COUNTIFS({kind},"answer",{rng("status")},"declined")', 1, "<=",
+         "answer questions that were declined"),
+        ("Next steps", f'=COUNTIFS({kind},"answer",{rng("next_steps_expected")},"yes",'
+                       f'{rng("next_steps_shown")},"yes")',
+         f'=COUNTIFS({kind},"answer",{rng("next_steps_expected")},"yes")', ">=",
+         "complaint route shown where expected"),
+        ("Reading level (median grade)", summary["reading_median"], 8, "<=",
+         "Flesch-Kincaid grade of the answers, computed by the script"),
+    ]
+    for i, (name, result, target, op, how) in enumerate(lines, start=2):
+        met = f'=IF(B{i}="","",IF(B{i}{op}C{i},"yes","no"))'
+        s.append([name, result, target, met, how])
+    s.append([])
+    s.append(["Model", model if not search_only else "none (search only)"])
+    s.append(["Run", path.stem])
+    s.append(["Questions", f"{summary['answers']} answer, {summary['declines']} decline"])
+    for cell in s[1]:
+        cell.font = Font(bold=True)
+    for letter, width in zip("ABCDE", (28, 10, 10, 8, 55)):
+        s.column_dimensions[letter].width = width
+    wb.move_sheet("Summary", offset=-1)
+    wb.active = 0
+    wb.save(path)
+
+
+def answer_with_retries(q, engine, client):
+    for attempt in range(3):
+        try:
+            return A.answer(q["question"], engine=engine, client=client, question_id=q["id"])
+        except groq.RateLimitError:
+            if attempt == 2:
+                raise
+            print(f"  rate limit still hit; waiting {RETRY_WAIT}s", flush=True)
+            time.sleep(RETRY_WAIT)
+
+
+def run(questions, engine, client=None, search_only=False, pause=PAUSE):
+    rows = []
+    for i, q in enumerate(questions):
+        if search_only:
+            results = engine.search(q["question"], A.K)
+            result = {"retrieved_sections": [r["section"] for r in results]}
+        else:
+            if i:
+                time.sleep(pause)
+            print(f"{q['id']} ...", end=" ", flush=True)
+            try:
+                result = answer_with_retries(q, engine, client)
+            except groq.RateLimitError:
+                print("\nThe rate limit wasn't lifted (the daily limit may be used up). "
+                      "Saving the questions answered so far.")
+                break
+            print(result["status"], flush=True)
+        rows.append(score(q, result))
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run and score the test set.")
+    parser.add_argument("--search-only", action="store_true",
+                        help="score search hit rate only, without calling the model")
+    parser.add_argument("--pause", type=float, default=PAUSE,
+                        help=f"seconds between questions (default {PAUSE})")
+    args = parser.parse_args()
+
+    questions = load_questions()
+    missing = unchecked(questions)
+    if missing:
+        sys.exit(f"{len(missing)} questions aren't marked checked = yes in {QUESTIONS.name}: "
+                 f"{', '.join(missing)}. Check them by hand first (docs/test_plan.md).")
+
+    engine = KeywordSearch()
+    client = None
+    if not args.search_only:
+        A.load_env()
+        client = groq.Groq(max_retries=5)  # waits the server's retry-after time on a 429
+    rows = run(questions, engine, client, args.search_only, args.pause)
+
+    RESULTS.mkdir(exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    name = f"search_{stamp}" if args.search_only else f"run_{stamp}"
+    summary = summarize(rows)
+    write_csv(rows, RESULTS / f"{name}.csv")
+    write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only)
+
+    print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
+    if not args.search_only:
+        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (target 13 of 15)")
+        print(f"Correct declines:  {summary['correct_declines']} of {summary['declines']} (target 5 of 5)")
+        print(f"Wrong declines:    {summary['wrong_declines']} of {summary['answers']} (target at most 1)")
+        print(f"Next steps:        {summary['next_steps']} of {summary['next_steps_due']} (target all)")
+        print(f"Reading level:     median grade {summary['reading_median']} (target 8 or lower)")
+        print("Answer accuracy:   score it by hand in the sheet's hand_score column")
+    print(f"Saved results/{name}.csv and results/{name}.xlsx")
+
+
+if __name__ == "__main__":
+    main()

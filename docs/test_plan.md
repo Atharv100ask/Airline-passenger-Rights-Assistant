@@ -1,0 +1,53 @@
+# Test plan
+
+How the assistant is tested against the acceptance targets in [requirements.md](requirements.md) section 8.
+
+## 1. The test set
+
+[eval/questions.csv](../eval/questions.csv) holds 20 questions: 15 the assistant should answer and 5 it should decline. Each row lists:
+
+| Column | Meaning |
+|---|---|
+| `kind` | `answer` or `decline` |
+| `expected_status` / `expected_decline_reason` | What the assistant should do |
+| `expected_sections` | Sections that answer the question. Any one of them counts for search hit rate and citation accuracy. |
+| `key_points` | What a fully correct answer must say, each with the rule it comes from |
+| `next_steps_expected` | `yes` when the question is about something that went wrong, so the answer must give the complaint route (FR-9) |
+| `checked` | `yes` once a person has checked the row against the rule text and DOT's consumer pages |
+
+**How the questions were written**
+- Drafted by an AI model other than the one being tested, then checked by hand: every expected section and key point against the rule text, and the answer against DOT's consumer pages.
+- Worded the way a traveler would ask, not in the rules' language, so keyword search isn't favored.
+- Chosen by topic, not by section: Part 382 is two-thirds of the text, so drawing evenly from sections would make most questions about disability rights. The set covers refunds, bumping, tarmac delays, the 24-hour rule, bag fees, paid services, lost bags and disability assistance.
+- Two questions test who a rule covers (FR-11): a 20-seat plane (A05) and a foreign airline's flight between two foreign cities (A04).
+- None of these questions were used while building the assistant. The smoke checks in `tests/` use the rules' own wording and are separate.
+- **Freeze before running.** Once the set has been run, questions aren't reworded to improve scores. A question found to be wrong is fixed and the reason recorded in `notes`, and the run is repeated.
+
+## 2. Measures
+
+| Measure | How it's scored | Scored by | Target |
+|---|---|---|---|
+| Search hit rate | An expected section is among the top 5 search results. Applicability sections added as context don't count. | Script | 12 of 15 |
+| Answer accuracy | `correct`: states every key point and nothing wrong. `partly`: right direction, but misses a key point or condition. `wrong`: incorrect or misleading, or declined or "not found" when it should have answered. Only `correct` counts. | Person, in the scoring sheet | 11 of 15 |
+| Citation accuracy | The answer cites at least one expected section. Citations of sections that weren't sent are listed separately. | Script | 13 of 15 |
+| Correct declines | A decline question was declined. Whether the reason matches is shown too. | Script | 5 of 5 |
+| Wrong declines | An answer question was declined. | Script | At most 1 of 15 |
+| Next steps | For answer questions marked `next_steps_expected = yes`, the reply shows the complaint route. | Script | All of them |
+| Reading level | Median Flesch-Kincaid grade of the answers, with citations removed. | Script | 8 or lower |
+
+Answer accuracy is judged against the key points, not against how the answer is worded. An extra true detail doesn't count against an answer; an extra wrong one does.
+
+## 3. Running the test
+
+```bash
+.venv/bin/python src/run_tests.py
+```
+
+- **Questions:** the runner refuses to start until every question is marked `checked = yes`.
+- **Rate limits:** it pauses between questions to stay under Groq's free-tier limit (about 2 questions a minute), and waits and retries when the limit is hit. A 20-question run takes about 10 minutes.
+- **Output:** each run writes `results/run_<date-time>.csv` and a scoring sheet, `results/run_<date-time>.xlsx`. Fill in the `hand_score` column in the sheet; the Summary tab then shows every measure against its target.
+- **Search only:** `--search-only` scores search hit rate without calling the model. It's free and instant, which is useful for the stage 7 search comparison.
+
+## 4. Reporting
+
+Each run's sheet is kept in `results/`, so every reported number can be traced to a run. Results are reported as counts (for example, 12 of 15), since with 15 questions a percentage suggests more precision than there is. A difference of 2 or 3 questions between two runs can be chance.
