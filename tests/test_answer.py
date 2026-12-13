@@ -16,17 +16,19 @@ needs_chunks = pytest.mark.skipif(not CHUNKS.exists(), reason="run src/prepare.p
 
 
 class FakeClient:
-    """Stands in for anthropic.Anthropic(): records the request and returns a set reply."""
+    """Stands in for groq.Groq(): records the request and returns a set reply."""
 
-    def __init__(self, reply=None, stop_reason="end_turn", model="claude-opus-5-5"):
-        self.reply, self.stop_reason, self.model, self.sent = reply, stop_reason, model, None
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self.create))
+    def __init__(self, reply=None, finish_reason="stop", model="openai/gpt-oss-120b"):
+        self.reply, self.finish_reason, self.model, self.sent = reply, finish_reason, model, None
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
     def create(self, **kwargs):
         self.sent = kwargs
-        content = [] if self.reply is None else [SimpleNamespace(type="text", text=json.dumps(self.reply))]
-        return SimpleNamespace(content=content, stop_reason=self.stop_reason, model=self.model,
-                               usage=SimpleNamespace(input_tokens=3000, output_tokens=400))
+        content = None if self.reply is None else json.dumps(self.reply)
+        message = SimpleNamespace(content=content)
+        return SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason=self.finish_reason)],
+                               model=self.model,
+                               usage=SimpleNamespace(prompt_tokens=30000, completion_tokens=4000))
 
 
 def reply(status="answered", answer="Yes. You get a refund (14 CFR 260.6).", cited=("260.6",),
@@ -56,15 +58,16 @@ def test_passages_add_each_parts_applicability_section_once(engine):
 
 
 @needs_chunks
-def test_request_uses_schema_effort_and_fallback(engine):
+def test_request_uses_strict_schema(engine):
     client = FakeClient(reply())
     A.answer(QUESTION, engine=engine, client=client)
     sent = client.sent
     assert sent["model"] == A.MODEL
-    assert sent["output_config"]["format"]["schema"] == A.SCHEMA
-    assert sent["output_config"]["effort"] == A.EFFORT
-    assert sent["fallbacks"] == "default" and "server-side-fallback-2026-07-01" in sent["betas"]
-    assert "<question>\n" + QUESTION in sent["messages"][0]["content"]
+    fmt = sent["response_format"]
+    assert fmt["type"] == "json_schema" and fmt["json_schema"]["strict"] is True
+    assert fmt["json_schema"]["schema"] == A.SCHEMA
+    assert sent["messages"][0] == {"role": "system", "content": A.SYSTEM}
+    assert "<question>\n" + QUESTION in sent["messages"][1]["content"]
 
 
 @needs_chunks
@@ -106,10 +109,10 @@ def test_not_found_and_disability_next_steps(engine):
 
 
 @needs_chunks
-def test_refusal_becomes_an_error_reply(engine):
-    result = A.answer(QUESTION, engine=engine, client=FakeClient(None, stop_reason="refusal"))
+def test_cut_off_reply_becomes_an_error_reply(engine):
+    result = A.answer(QUESTION, engine=engine, client=FakeClient(None, finish_reason="length"))
     assert result["status"] == "error"
-    assert "stop reason: refusal" in A.render(result)
+    assert "stop reason: length" in A.render(result)
 
 
 def test_check_citations_normalizes_prefixes():
@@ -132,7 +135,7 @@ def test_log_writes_one_row_that_opens_in_excel(engine, tmp_path):
     assert raw.startswith(b"\xef\xbb\xbf") and raw.count(b"\xef\xbb\xbf") == 1  # one BOM, at the start
     rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
     assert [r["question_id"] for r in rows] == ["Q01", "Q02"]
-    assert rows[0]["cited_sections"] == "260.6" and rows[0]["est_cost_usd"] == "0.02"
+    assert rows[0]["cited_sections"] == "260.6" and rows[0]["est_cost_usd"] == "0.0069"
     assert len(rows[0]["retrieved_sections"].split("; ")) == 5
 
 

@@ -5,9 +5,9 @@ How it works:
   2. Add who-it-covers context: for each part those chunks come from, add the first chunk
      of that part's applicability section (e.g. 250.2), so the answer can say when a rule
      covers only some flights (FR-11).
-  3. Ask Claude: send the passages and the question, with instructions to answer only
+  3. Ask the model (an open model on Groq): send the passages and the question, with instructions to answer only
      from the passages, cite sections, say "not found" instead of guessing, decline
-     out-of-scope questions and write in plain language. Claude replies in a fixed JSON
+     out-of-scope questions and write in plain language. The model replies in a fixed JSON
      format: status, decline reason, answer, cited sections, and whether the question is
      about something that went wrong or about disability assistance.
   4. Check the citations: every section the answer cites must be one of the passages
@@ -20,7 +20,7 @@ How it works:
 
 Run:  .venv/bin/python src/answer.py "My flight was cancelled. Do I get my money back?"
       add --show-passages to print the passages the answer was based on (FR-6)
-Needs credentials: ANTHROPIC_API_KEY in .env (copy .env.example), or `ant auth login`.
+Needs GROQ_API_KEY in .env (copy .env.example).
 """
 
 import argparse
@@ -33,22 +33,20 @@ import sys
 import time
 from pathlib import Path
 
-import anthropic
+import groq
 import textstat
 
 from search import KeywordSearch
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "logs" / "answers.csv"
-MODEL = os.environ.get("ANSWER_MODEL", "claude-opus-5-5")
-EFFORT = "medium"
-MAX_TOKENS = 16000
+MODEL = os.environ.get("ANSWER_MODEL", "openai/gpt-oss-120b")
+MAX_TOKENS = 8000
 K = 5
 
-# Estimated cost per million tokens (input, output), in US dollars, for NFR-3.
-PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-opus-5": (5.00, 25.00),
-          "claude-opus-4-8": (5.00, 25.00), "claude-sonnet-5-5": (2.00, 10.00),
-          "claude-haiku-5-5": (0.10, 0.50)}
+# Estimated cost per million tokens (input, output), in US dollars, for NFR-3, from Groq's
+# published on-demand prices. Check groq.com/pricing; the free tier costs nothing.
+PRICES = {"openai/gpt-oss-120b": (0.15, 0.60), "openai/gpt-oss-20b": (0.075, 0.30)}
 
 # The section in each part that says who the part applies to.
 APPLICABILITY = {"250": "250.2", "254": "254.2", "259": "259.2", "260": "260.3", "382": "382.7"}
@@ -167,30 +165,30 @@ def build_prompt(question, passages):
 def ask_model(client, question, passages, model=MODEL):
     """Send one request; return the parsed JSON reply and facts about the call."""
     start = time.time()
-    response = client.beta.messages.create(
+    response = client.chat.completions.create(
         model=model,
-        max_tokens=MAX_TOKENS,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",  # if the model declines for safety reasons, retry on another model
-        output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
-        system=SYSTEM,
-        messages=[{"role": "user", "content": build_prompt(question, passages)}],
+        max_completion_tokens=MAX_TOKENS,
+        # strict: the reply is guaranteed to match SCHEMA (constrained decoding)
+        response_format={"type": "json_schema",
+                         "json_schema": {"name": "answer", "strict": True, "schema": SCHEMA}},
+        messages=[{"role": "system", "content": SYSTEM},
+                  {"role": "user", "content": build_prompt(question, passages)}],
     )
     usage = response.usage
+    choice = response.choices[0]
     price_in, price_out = PRICES.get(response.model, (0.0, 0.0))
     meta = {
         "model": response.model,
-        "stop_reason": response.stop_reason,
-        "input_tokens": usage.input_tokens,
-        "output_tokens": usage.output_tokens,
-        "est_cost_usd": round((usage.input_tokens * price_in
-                               + usage.output_tokens * price_out) / 1_000_000, 4),
+        "stop_reason": choice.finish_reason,
+        "input_tokens": usage.prompt_tokens,
+        "output_tokens": usage.completion_tokens,
+        "est_cost_usd": round((usage.prompt_tokens * price_in
+                               + usage.completion_tokens * price_out) / 1_000_000, 4),
         "seconds": round(time.time() - start, 1),
     }
-    if response.stop_reason in ("refusal", "max_tokens"):
-        return None, meta
-    text = next(b.text for b in response.content if b.type == "text")
-    return json.loads(text), meta
+    if choice.finish_reason != "stop" or not choice.message.content:
+        return None, meta  # cut off by the token limit, or no reply
+    return json.loads(choice.message.content), meta
 
 
 def check_citations(reply, passages):
@@ -217,7 +215,7 @@ def answer(question, engine=None, client=None, k=K, model=MODEL, question_id="")
               "context_sections": [p["section"] for p in passages if p["kind"] != "search result"]}
     if client is None:
         load_env()
-        client = anthropic.Anthropic()
+        client = groq.Groq()
     reply, meta = ask_model(client, question, passages, model)
     result.update(meta)
     if reply is None:
@@ -295,14 +293,14 @@ def main():
 
     try:
         result = answer(args.question, k=args.k, question_id=args.id)
-    except anthropic.AuthenticationError:
-        sys.exit("The API key was rejected. Check ANTHROPIC_API_KEY in .env.")
-    except anthropic.APIConnectionError:
+    except groq.AuthenticationError:
+        sys.exit("The API key was rejected. Check GROQ_API_KEY in .env.")
+    except groq.APIConnectionError:
         sys.exit("Couldn't reach the API. Check your internet connection.")
-    except anthropic.APIStatusError as e:
+    except groq.APIStatusError as e:
         sys.exit(f"API error {e.status_code}: {e.message}")
-    except TypeError:  # the SDK raises this when it finds no credentials at all
-        sys.exit("No API credentials found. Put ANTHROPIC_API_KEY in .env or run `ant auth login`.")
+    except groq.GroqError:  # raised when no API key is set at all
+        sys.exit("No API key found. Put GROQ_API_KEY in .env (copy .env.example).")
 
     print(render(result))
     if args.show_passages:

@@ -8,7 +8,7 @@ An assistant that answers travelers' questions about their rights when a flight 
 - [x] Stage 2: Download the rules and record their dates (`src/download.py`, which writes [data/sources.csv](data/sources.csv); the XML files themselves aren't in the repo)
 - [x] Stage 3: Extract text and split it by section (`src/prepare.py`: 114 sections, 212 chunks of up to 300 words, each tagged with its section and latest change)
 - [x] Stage 4: Keyword search (`src/search.py`: BM25 over each chunk's heading path and text)
-- [x] Stage 5: LLM answers with citations (`src/answer.py`: Claude answers from the search results, with fixed wording for declines and next steps; not yet run with a real API key)
+- [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps; not yet run with a real API key)
 - [ ] Stage 6: Test set and scores
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
@@ -35,7 +35,7 @@ This writes `data/processed/chunks.jsonl` (one chunk per line) and `data/process
 
 ## Ask a question
 
-Answers need an Anthropic API key. Copy `.env.example` to `.env` and put your key in it (or run `ant auth login`), then:
+Answers need a Groq API key. Copy `.env.example` to `.env` and put your key after `GROQ_API_KEY=`, then:
 
 ```bash
 .venv/bin/python src/answer.py "My flight was cancelled. Do I get my money back?"
