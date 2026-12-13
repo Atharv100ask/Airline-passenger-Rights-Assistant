@@ -1,0 +1,16 @@
+# API keys
+.env
+
+# Downloaded eCFR files and generated files (re-downloadable with src/download.py)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Excel lock files and macOS
+~$*.xlsx
+.DS_Store
