@@ -78,7 +78,7 @@ All five parts come from the electronic Code of Federal Regulations (eCFR), Titl
 | 254 | Domestic baggage liability | 6 |
 | 259 | Enhanced protections for airline passengers (tarmac delays, customer-service plans) | 9 |
 | 260 | Refunds for airline fare and ancillary service fees | 11 |
-| 382 | Nondiscrimination on the basis of disability in air travel | 76, plus 2 appendices |
+| 382 | Nondiscrimination on the basis of disability in air travel | 76 (its 2 appendices are left out; see the project log) |
 
 Version 1 uses the rules as of 2026-12-10. The download date, file sizes and checksums are in [data/sources.csv](../data/sources.csv), written by `src/download.py`.
 
