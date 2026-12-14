@@ -47,9 +47,9 @@ RETRY_WAIT = 60     # seconds to wait after the client's own retries give up
 TARGETS = {"answer": 15, "decline": 5}
 
 COLUMNS = ["id", "kind", "topic", "question", "expected_status", "expected_decline_reason",
-           "expected_sections", "key_points", "retrieved_sections", "search_hit", "status",
+           "expected_sections", "key_points", "search_query", "retrieved_sections", "search_hit", "status",
            "decline_reason", "reason_match", "answer", "cited_sections", "citation_ok",
-           "unsupported_citations", "next_steps_expected", "next_steps_shown", "reading_grade",
+           "unsupported_citations", "next_steps_expected", "next_steps_shown", "reading_grade", "simplified",
            "hand_score", "hand_notes", "input_tokens", "output_tokens", "seconds"]
 
 
@@ -77,6 +77,7 @@ def score(q, result):
         **{k: q[k] for k in ("id", "kind", "topic", "question", "expected_status",
                              "expected_decline_reason", "expected_sections", "key_points",
                              "next_steps_expected")},
+        "search_query": result.get("search_query", ""),
         "retrieved_sections": "; ".join(retrieved),
         "search_hit": yes(expected & set(retrieved)) if expected else "",
         "status": status,
@@ -89,6 +90,7 @@ def score(q, result):
         "unsupported_citations": "; ".join(result.get("unsupported_citations", [])),
         "next_steps_shown": yes(result.get("problem_reported")) if status else "",
         "reading_grade": result.get("reading_grade", ""),
+        "simplified": ("yes" if result.get("simplified") else "no") if status == "answered" else "",
         "hand_score": "", "hand_notes": "",
         "input_tokens": result.get("input_tokens", ""),
         "output_tokens": result.get("output_tokens", ""),
@@ -123,7 +125,7 @@ def write_csv(rows, path):
 
 
 def write_sheet(rows, summary, path, model, search_only=False, trial=False, setup="keyword",
-                question_set="dev"):
+                question_set="dev", rewrite=True):
     """Results tab (one row per question, with a hand_score dropdown) and a Summary tab whose
     formulas count from the Results tab, so the summary updates as hand scores are entered."""
     wb = Workbook()
@@ -177,6 +179,7 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     s.append(["Run", path.stem])
     s.append(["Search setup", setup])
     s.append(["Question set", question_set])
+    s.append(["Question rewriting", "off" if not rewrite or search_only else "on"])
     if trial:
         s.append(["TRIAL", "Some questions weren't checked by hand; these results don't count."])
     s.append(["Questions", f"{summary['answers']} answer, {summary['declines']} decline"])
@@ -189,10 +192,11 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     wb.save(path)
 
 
-def answer_with_retries(q, engine, client):
+def answer_with_retries(q, engine, client, rewrite=True):
     for attempt in range(3):
         try:
-            return A.answer(q["question"], engine=engine, client=client, question_id=q["id"])
+            return A.answer(q["question"], engine=engine, client=client, question_id=q["id"],
+                            rewrite=rewrite)
         except groq.RateLimitError:
             if attempt == 2:
                 raise
@@ -200,7 +204,7 @@ def answer_with_retries(q, engine, client):
             time.sleep(RETRY_WAIT)
 
 
-def run(questions, engine, client=None, search_only=False, pause=PAUSE):
+def run(questions, engine, client=None, search_only=False, pause=PAUSE, rewrite=True):
     rows = []
     for i, q in enumerate(questions):
         if search_only:
@@ -211,11 +215,15 @@ def run(questions, engine, client=None, search_only=False, pause=PAUSE):
                 time.sleep(pause)
             print(f"{q['id']} ...", end=" ", flush=True)
             try:
-                result = answer_with_retries(q, engine, client)
+                result = answer_with_retries(q, engine, client, rewrite)
             except groq.RateLimitError:
                 print("\nThe rate limit wasn't lifted (the daily limit may be used up). "
                       "Saving the questions answered so far.")
                 break
+            except groq.APIError as e:  # one question failing shouldn't lose the whole run
+                result = {"status": "error", "stop_reason": f"API error: {e.__class__.__name__}",
+                          "retrieved_sections": [], "cited_sections": [], "passages": [],
+                          "problem_reported": False, "disability_related": False}
             print(result["status"], flush=True)
         rows.append(score(q, result))
     return rows
@@ -231,6 +239,8 @@ def main():
                         help="run even if some questions are unchecked; results are named and marked as a trial")
     parser.add_argument("--setup", choices=SETUPS, default="keyword",
                         help="search setup to use (default keyword)")
+    parser.add_argument("--no-rewrite", action="store_true",
+                        help="search with the questions as asked, without rewriting them first")
     parser.add_argument("--search-only", action="store_true",
                         help="score search hit rate only, without calling the model")
     parser.add_argument("--pause", type=float, default=PAUSE,
@@ -254,18 +264,19 @@ def main():
     if not args.search_only:
         A.load_env()
         client = groq.Groq(max_retries=5)  # waits the server's retry-after time on a 429
-    rows = run(questions, engine, client, args.search_only, args.pause)
+    rows = run(questions, engine, client, args.search_only, args.pause, rewrite=not args.no_rewrite)
 
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     name = (f"{args.questions}_search_{args.setup}_{stamp}" if args.search_only
-            else f"{args.questions}_run_{args.setup}_{stamp}")
+            else f"{args.questions}_run_{args.setup}{'_norewrite' if args.no_rewrite else ''}_{stamp}")
     if args.trial and missing:
         name = f"trial_{name}"
     summary = summarize(rows)
     write_csv(rows, RESULTS / f"{name}.csv")
     write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only,
-                trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions)
+                trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions,
+                rewrite=not args.no_rewrite)
 
     print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
     if not args.search_only:

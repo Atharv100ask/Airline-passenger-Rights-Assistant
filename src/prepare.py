@@ -15,7 +15,11 @@ How it works, for each file listed in data/sources.csv:
      A section with no note of its own falls back to the part's source note.
   5. Group paragraphs into chunks of at most MAX_WORDS words. A chunk never crosses
      into another section.
-  6. Tag each chunk with its section, citation (e.g. "14 CFR 260.6"), latest change, the
+  6. When a chunk starts partway through a top-level paragraph ((a), (b), ...), put that
+     paragraph's opening words in front of it, e.g. "[Continues (b): ... in foreign air
+     transportation ...]". Otherwise a chunk that starts at "(1) No compensation is
+     required..." doesn't say whether it's about domestic or international trips.
+  7. Tag each chunk with its section, citation (e.g. "14 CFR 260.6"), latest change, the
      rules date and its heading path (part > subpart > section), so search and answers
      know what "382.73 How do carriers determine..." is about.
 
@@ -38,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
 MAX_WORDS = 300
+LEAD_WORDS = 50   # words of a top-level paragraph carried into a chunk that continues it
 MIN_WORDS = 5
 
 SKIP = {"HEAD", "CITA", "APPRO", "SECAUTH", "FTREF", "img"}  # not part of the rule's text
@@ -124,6 +129,32 @@ def to_chunks(paragraphs, max_words=MAX_WORDS):
     return [c for c in chunks if len(c.split()) >= MIN_WORDS]
 
 
+TOP_LEVEL = re.compile(r"^\(([a-z])\)")
+
+
+def leads(texts, max_words=LEAD_WORDS):
+    """For each chunk, the opening of the top-level paragraph it continues, or "" when the
+    chunk starts a new one (or the section has no lettered paragraphs).
+    Top-level paragraphs are lettered in order, (a), (b), (c) ..., so a paragraph counts as
+    top-level only if its letter is the next one expected; that keeps a roman "(i)" or "(v)"
+    inside a paragraph from being mistaken for one."""
+    out, expected, current = [], "a", ""
+    for text in texts:
+        paras = text.split("\n\n")
+        m = TOP_LEVEL.match(paras[0])
+        if current and not (m and m.group(1) == expected):
+            words = current.split()
+            out.append(f"[Continues {current[:3]}: {' '.join(words[:max_words])}"
+                       f"{' ...' if len(words) > max_words else ''}]")
+        else:
+            out.append("")
+        for para in paras:
+            m = TOP_LEVEL.match(para)
+            if m and m.group(1) == expected:
+                current, expected = para, chr(ord(expected) + 1)
+    return out
+
+
 def split_heading(text):
     """'§ 250.2a Policy regarding denied boarding.' -> ('250.2a', 'Policy regarding denied boarding')
     'Subpart E—Accessibility of Aircraft' -> ('E', 'Accessibility of Aircraft')"""
@@ -177,7 +208,8 @@ def main():
         for s in sections:
             change, change_date = latest_change(s["note"])
             texts = to_chunks(s["paragraphs"])
-            for n, text in enumerate(texts, start=1):
+            texts_leads = leads(texts)
+            for n, (text, lead) in enumerate(zip(texts, texts_leads), start=1):
                 all_chunks.append({
                     "id": f"{s['number']}-{n}",
                     "part": part,
@@ -190,7 +222,8 @@ def main():
                     "latest_change_date": change_date,
                     "change_from_part_note": s["note_from_part"],
                     "rules_as_of": src["rules_as_of"],
-                    "text": text,
+                    "lead": lead,
+                    "text": f"{lead}\n\n{text}" if lead else text,
                 })
             part_chunks += len(texts)
             section_rows.append({"part": part, "subpart": s.get("subpart", ""),

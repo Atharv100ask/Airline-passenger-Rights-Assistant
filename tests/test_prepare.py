@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from prepare import MAX_WORDS, heading_path, latest_change, paragraphs, split_heading, to_chunks
+from prepare import MAX_WORDS, heading_path, latest_change, leads, paragraphs, split_heading, to_chunks
 
 CHUNKS = Path(__file__).resolve().parent.parent / "data" / "processed" / "chunks.jsonl"
 
@@ -64,5 +64,20 @@ def test_heading_path_with_and_without_subpart():
 def test_processed_chunks():
     chunks = [json.loads(line) for line in open(CHUNKS)]
     assert len({c["section"] for c in chunks}) == 114
-    assert all(len(c["text"].split()) <= MAX_WORDS for c in chunks)
+    assert all(len(c["text"].split()) - len(c["lead"].split()) <= MAX_WORDS for c in chunks)
     assert all(c["citation"].startswith("14 CFR ") and c["latest_change"] for c in chunks)
+
+
+def test_leads_carry_the_top_level_paragraph_into_a_continuing_chunk():
+    texts = ["(a) Domestic flights pay 400%.\n\n(1) One hour: nothing.",
+             "(b) International flights pay as follows:\n\n(1) One to four hours: 200%.",
+             "(2) Over four hours: 400%.\n\n(i) A roman item.",
+             "(ii) Another roman item."]
+    out = leads(texts, max_words=3)
+    assert out[0] == "" and out[1] == ""              # both start a top-level paragraph
+    assert out[2] == "[Continues (b): (b) International flights ...]"
+    assert out[3] == out[2]                           # "(i)" wasn't taken for a top-level letter
+
+
+def test_leads_empty_for_sections_without_lettered_paragraphs():
+    assert leads(["Definitions start here.", "More definitions."]) == ["", ""]

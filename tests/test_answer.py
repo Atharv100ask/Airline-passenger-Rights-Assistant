@@ -130,7 +130,8 @@ def test_reading_grade_ignores_citations():
 def test_log_writes_one_row_that_opens_in_excel(engine, tmp_path):
     path = tmp_path / "answers.csv"
     for qid in ("Q01", "Q02"):
-        A.log(A.answer(QUESTION, engine=engine, client=FakeClient(reply()), question_id=qid), path)
+        A.log(A.answer(QUESTION, engine=engine, client=FakeClient(reply()), question_id=qid,
+                       rewrite=False), path)
     raw = path.read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf") and raw.count(b"\xef\xbb\xbf") == 1  # one BOM, at the start
     rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
@@ -162,3 +163,121 @@ def test_citations_with_paragraphs_or_bare_section_signs_are_caught():
 def test_reading_grade_ignores_bare_section_citations():
     plain = "You get your money back. The airline must pay it fast."
     assert A.reading_grade(plain + " See § 382.75(a).") == A.reading_grade(plain + " See.")
+
+
+class SequenceClient(FakeClient):
+    """Returns the given replies in order: first the rewritten query, then the answer."""
+
+    def __init__(self, *replies):
+        super().__init__()
+        self.replies, self.calls = list(replies), []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        self.reply = self.replies.pop(0)
+        return super().create(**kwargs)
+
+
+def test_search_both_merges_question_and_rewrite_results():
+    class Engine:
+        def search(self, q, k):
+            ids = ["x", "y"] if q == "question" else ["z", "y"]
+            return [{"id": i, "rank": n + 1} for n, i in enumerate(ids)]
+
+    out = A.search_both(Engine(), "question", "rewrite", k=3)
+    assert [r["id"] for r in out] == ["y", "x", "z"]  # y is in both lists, so it rises to the top
+    assert [r["rank"] for r in out] == [1, 2, 3]
+
+
+SCREEN_OK = {"decline_reason": "none", "query": "medical certificate passenger with a disability",
+             "problem_reported": False, "disability_related": True}
+COMPLEX = ("Pursuant to the applicable regulatory provisions, the carrier is obligated to "
+           "remunerate the passenger an amount equivalent to 400% of the one-way fare, subject to "
+           "a maximum of $2,150, notwithstanding any alternative transportation arrangements "
+           "subsequently offered (14 CFR 250.5).")
+
+
+@needs_chunks
+def test_screen_rewrite_is_searched_and_its_tokens_counted(engine):
+    client = SequenceClient(SCREEN_OK, reply())
+    result = A.answer("Can they ask for a doctor's note?", engine=engine, client=client)
+    assert result["search_query"] == SCREEN_OK["query"]
+    assert client.calls[0]["messages"][0]["content"] == A.SCREEN_SYSTEM
+    assert client.calls[1]["messages"][0]["content"] == A.SYSTEM
+    assert result["input_tokens"] == 60000 and result["output_tokens"] == 8000  # both calls
+    assert len(result["retrieved_sections"]) == 5
+
+
+@needs_chunks
+def test_failed_screen_falls_back_to_the_question(engine):
+    client = SequenceClient(None, reply())  # the screening call returns nothing
+    result = A.answer(QUESTION, engine=engine, client=client)
+    assert result["search_query"] == ""
+    assert result["retrieved_sections"] == [r["section"] for r in engine.search(QUESTION, A.K)]
+
+
+@needs_chunks
+def test_screen_declines_before_the_answer_call(engine):
+    screen = {**SCREEN_OK, "decline_reason": "legal_advice", "problem_reported": True,
+              "disability_related": False}
+    client = SequenceClient(screen)
+    result = A.answer("Should I sue the airline over my cancelled flight?", engine=engine, client=client)
+    assert len(client.calls) == 1 and result["status"] == "declined"
+    assert result["decline_reason"] == "legal_advice" and result["stop_reason"] == "screened"
+    text = A.render(result)
+    assert text.startswith(A.DECLINES["legal_advice"]) and A.NEXT_STEPS in text
+
+
+def test_continuing_chunk_brings_the_chunk_before_it():
+    chunks = [{"id": "9.1-1", "section": "9.1", "part": "250", "lead": "", "text": "(a) Domestic ..."},
+              {"id": "9.1-2", "section": "9.1", "part": "250", "lead": "[Continues (b): ...]", "text": "(1) ..."},
+              {"id": "250.2-1", "section": "250.2", "part": "250", "lead": "", "text": "Applies to ..."}]
+
+    class Engine:
+        def __init__(self):
+            self.chunks = chunks
+
+        def search(self, q, k):
+            return [{**chunks[1], "rank": 1}]
+
+    passages = A.gather_passages("q", Engine())
+    assert [(p["id"], p["kind"]) for p in passages] == [
+        ("9.1-1", "earlier part of the same section"), ("9.1-2", "search result"),
+        ("250.2-1", "who Part 250 covers")]
+
+
+def test_keeps_facts():
+    old = "Pay 400% of the fare, up to $2,150 (14 CFR 250.5)."
+    assert A.keeps_facts(old, "They pay 400% of your fare. The most is $2,150 (14 CFR 250.5).")
+    assert not A.keeps_facts(old, "They pay 400% of your fare (14 CFR 250.5).")      # dropped $2,150
+    assert not A.keeps_facts(old, "Pay 400% of the fare, up to $2,150.")             # dropped the citation
+    assert A.keeps_facts("Up to $2,150, paid fast.", "Up to $2,150. Paid fast.")     # punctuation doesn't matter
+
+
+@needs_chunks
+def test_hard_answer_is_simplified_when_facts_are_kept(engine):
+    simple = ("The airline must pay you 400% of your one-way fare. The most it must pay is $2,150. "
+              "This is true even if it offers you another flight (14 CFR 250.5).")
+    client = SequenceClient(SCREEN_OK, reply(answer=COMPLEX, cited=("250.5",)), {"answer": simple})
+    result = A.answer("I was bumped. What do I get?", engine=engine, client=client)
+    assert A.reading_grade(COMPLEX) > A.SIMPLIFY_ABOVE
+    assert result["simplified"] and result["answer"] == simple and len(client.calls) == 3
+
+
+@needs_chunks
+def test_simplified_answer_that_drops_a_number_is_rejected(engine):
+    lossy = "The airline must pay you four times your fare (14 CFR 250.5)."
+    client = SequenceClient(SCREEN_OK, reply(answer=COMPLEX, cited=("250.5",)), {"answer": lossy})
+    result = A.answer("I was bumped. What do I get?", engine=engine, client=client)
+    assert not result["simplified"] and result["answer"] == COMPLEX
+
+
+def test_helper_call_error_is_treated_as_no_reply():
+    import groq, httpx
+
+    class Failing(FakeClient):
+        def create(self, **kwargs):
+            raise groq.BadRequestError("max tokens", response=httpx.Response(
+                400, request=httpx.Request("POST", "https://example.invalid")), body=None)
+
+    assert A.ask_json(Failing(), "s", "u", A.SIMPLIFY_SCHEMA, "simplify") == (None, 0, 0)
