@@ -85,8 +85,10 @@ NEXT_STEPS_DISABILITY = ("For disability assistance: at the airport, ask for the
                          "of the incident (14 CFR 382.159).")
 DISCLAIMER = "General information about U.S. federal rules, not legal advice."
 
-DECLINE_RULES = """  - "airline_policy": it asks what a specific airline offers or what its own policy is \
-(its contract of carriage, customer-service plan or loyalty program).
+DECLINE_RULES = """  - "airline_policy": it asks what a particular airline offers beyond the federal rules, \
+such as its contract of carriage, customer-service plan or loyalty program. A question that \
+only mentions "the airline", or where the ticket was bought, is not about airline policy: \
+decide it by what it asks.
   - "other_country": it asks about another country's rules, such as EU delay compensation.
   - "international_baggage": it asks how much can be claimed, or what the airline must \
 pay, for a bag lost, damaged or delayed on a trip to or from another country, even when a \
