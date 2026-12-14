@@ -197,4 +197,14 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - **It reads more easily** (grade 7.2 against 8.5). The assistant includes more conditions from the rule text, which lengthens sentences.
   - Whether the assistant's answers are also more often *right*, not just better cited, depends on the hand scores of both sheets.
   - Tokens: 44,276 for the 32 questions.
-- **Open:** hand-score both held-out sheets, then the findings memo.
+- **Open:** hand-score both held-out sheets, then fill in the findings memo.
+
+## Stage 8: Findings memo
+
+- **Draft written** ([findings_memo.md](findings_memo.md)) from the held-out runs only; development scores aren't in it. Answer accuracy is left blank (__) until both held-out sheets are hand-scored, and so is the "Met?" cell for it.
+- **Checked before writing:**
+  - Speed: the assistant's median was 2.6 seconds a question (longest 4.1), within NFR-4's 15 seconds.
+  - Cost: about 3,500 input and 600 output tokens a question. Groq's pages list two prices for this model ($0.15/$0.60 and $0.33/$0.71 per million tokens); at the higher one, a question costs about 0.16 cents, within NFR-3's 5 cents. The runs used the free tier.
+  - Out-of-date amounts: five held-out baseline answers (H02, H03, H05, H06, H07) gave superseded limits, such as $1,350 and $1,550 for bumping and $3,800 for bags. The assistant's held-out answers used the current ones ($1,075 in H02, $4,700 in H07).
+- **Recommendation in the draft: not ready to try with real travelers.** Two targets were already missed (citation accuracy, reading level) before answer accuracy is known. If hand scores reach the 24-of-32 target, the recommendation stays the same, because of those two misses.
+- **Open:** hand scores, then fill the blanks and finish the bottom line.
