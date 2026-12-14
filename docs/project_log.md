@@ -98,4 +98,22 @@ What changed from the original plan, and the problems hit at each stage. Updated
 - **Speed:** the first embedding run takes about 25 seconds to turn the 212 chunks into vectors; they're saved, so later runs take about a second per question. Reranking adds about a second.
 - **Wording decides whether search finds a rule.** "What's the most an airline has to pay for a lost suitcase on a domestic flight?" puts the liability limit (254.4) first with reranking, because "domestic" matches the part's title ("Domestic baggage liability"). Test question A11 asks the same thing with "on a flight within the U.S." and misses in every setup. Travelers don't know the rules' vocabulary, so A11 stays as written.
 - **The test set was expanded and both sets frozen.** Both sets were checked by hand: all 20 development questions and 40 new held-out questions (32 to answer, 8 to decline), each with a note on any edit. The held-out questions were drafted by an AI model and checked against the rules. They are not run at all, not even search-only or as a trial, until the final official run; all trial runs use the development set. Before that run: add a `--questions` option to `run_tests.py` and `compare_search.py` to read the held-out file, and restate the acceptance targets in requirements section 8 as percentages (80% hit rate, 73% answer accuracy, 87% citation accuracy, 100% correct declines, wrong declines at most about 7%) so they fit 32 answer questions.
+- **Development run 1: keyword search, all 20 development questions** (`results/dev_run_keyword_20261213-2003`). Run after the hand check, so it isn't a trial, but it's on the development set, so it isn't the official result either. The hand check reworded most questions, so this run can't be compared with the earlier trial.
+
+  | Measure | Result | Target |
+  |---|---|---|
+  | Search hit rate | 10 of 15 | 12 |
+  | Citation accuracy | 11 of 15 (12 with the fixed check below) | 13 |
+  | Correct declines | 3 of 5 | 5 |
+  | Wrong declines | 0 of 15 | at most 1 |
+  | Next steps | 10 of 10 | all |
+  | Reading level (median grade) | 8.9 | 8 or lower |
+  | Answer accuracy | not hand-scored yet | 11 |
+
+  - **A03 gives the wrong compensation.** For a 3-hour-late domestic arrival it says 200% of the fare up to $1,075; the rule says 400% up to $2,150 once a domestic arrival is more than 2 hours late (250.5(a)(3)). The 200% band is for 1 to 2 hours. The right section was retrieved, so the model misread it.
+  - **A11 confuses two rules.** Asked for the lowest liability limit on a lost suitcase, it answers with the bag-fee refund (260.5), because search never returned 254.4.
+  - **A14 says "not found".** Search never returned the medical-certificate rule (382.23).
+  - **Two declines failed.** D03 (bag lost on a New York-Tokyo trip) was answered with the bag-fee refund rule instead of being declined as international baggage, as in the trial. D05 ("will I win?") came back "not found" instead of being declined as legal advice.
+  - **Reading level.** Answers about refunds and bumping ran high (grades 14 to 17 for A01-A03); most others were 7 to 9.
+  - **Two bugs in the citation check, fixed.** The model listed a section as "260.5(e)", which didn't match "260.5", and wrote "§ 382.75(a)" without "14 CFR", which the check didn't see. Both now count. Re-scoring this run with the fix moves A13 to a correct citation (12 of 15), but 382.75 wasn't among its passages, so it's also flagged as cited without being sent.
 - **Open:** answer runs with each setup, and the plain-LLM baseline, which isn't built yet.

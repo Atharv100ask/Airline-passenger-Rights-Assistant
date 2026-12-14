@@ -34,9 +34,14 @@ def compare(questions, setups=SETUPS, chunks=None):
 def main():
     parser = argparse.ArgumentParser(description="Compare search setups on the test set.")
     parser.add_argument("--trial", action="store_true", help="run even if questions are unchecked")
+    parser.add_argument("--questions", choices=list(R.QUESTION_SETS), default="dev",
+                        help="dev (default) or heldout (final official comparison only)")
+    parser.add_argument("--final", action="store_true", help="required with --questions heldout")
     args = parser.parse_args()
 
-    questions = R.load_questions()
+    if args.questions == "heldout" and not args.final:
+        sys.exit("The held-out questions are kept for the final official run; add --final only then.")
+    questions = R.load_questions(R.QUESTION_SETS[args.questions])
     missing = R.unchecked(questions)
     if missing and not args.trial:
         sys.exit(f"{len(missing)} questions aren't checked yet; check them first or add --trial.")
@@ -56,7 +61,7 @@ def main():
 
     R.RESULTS.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
-    path = R.RESULTS / f"{'trial_' if missing else ''}search_compare_{stamp}.csv"
+    path = R.RESULTS / f"{'trial_' if missing else ''}{args.questions}_search_compare_{stamp}.csv"
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["id", "topic", "expected_sections"]

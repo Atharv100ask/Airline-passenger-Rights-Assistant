@@ -129,7 +129,10 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
-CITATION = re.compile(r"14\s+CFR\s+(?:§\s*)?(\d{3}\.\d+[a-z]?)")
+# A citation in the answer text: "14 CFR 260.6", "14 CFR § 260.6" or a bare "§ 382.75(a)".
+CITATION = re.compile(r"(?:14\s+CFR\s+(?:§+\s*)?|§+\s*)(\d{3}\.\d+[a-z]?)")
+# A section number inside a listed citation, without paragraph letters: "260.5(e)" -> "260.5".
+SECTION_NUMBER = re.compile(r"\d{3}\.\d+[a-z]?")
 
 
 def load_env(path=ROOT / ".env"):
@@ -195,7 +198,8 @@ def ask_model(client, question, passages, model=MODEL):
 def check_citations(reply, passages):
     """Return (cited, unsupported): sections cited in the list or inline, and those of them
     that weren't among the passages sent."""
-    listed = [s.replace("14 CFR", "").replace("§", "").strip() for s in reply["cited_sections"]]
+    listed = [(m.group(0) if (m := SECTION_NUMBER.search(s)) else s.strip())
+              for s in reply["cited_sections"]]
     cited = list(dict.fromkeys(listed + CITATION.findall(reply["answer"])))
     sent = {p["section"] for p in passages}
     return cited, [s for s in cited if s not in sent]
@@ -203,7 +207,7 @@ def check_citations(reply, passages):
 
 def reading_grade(text):
     """Flesch-Kincaid grade of the answer with citations removed (FR-10)."""
-    plain = re.sub(r"\(?14\s+CFR\s+[\d.a-z§ ]+\)?", "", text)
+    plain = re.sub(r"\(?(?:14\s+CFR\s+§*\s*|§+\s*)[\d.a-z]+(?:\([a-z0-9]+\))*\)?", "", text)
     return round(textstat.flesch_kincaid_grade(plain), 1) if plain.strip() else ""
 
 

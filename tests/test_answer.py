@@ -149,3 +149,16 @@ def test_load_env_reads_key_without_overriding(tmp_path, monkeypatch):
     monkeypatch.setenv("ANSWER_TEST_KEY", "set-already")
     A.load_env(env)
     assert os.environ["ANSWER_TEST_KEY"] == "set-already"
+
+
+def test_citations_with_paragraphs_or_bare_section_signs_are_caught():
+    # Seen in a development run: the model listed "260.5(e)" and wrote "§ 382.75(a)" inline.
+    r = reply(answer="Use the forms in § 382.75(a) and §§ 382.79.", cited=("260.5(e)", "14 CFR § 260.5(b)"))
+    cited, unsupported = A.check_citations(r, [{"section": "260.5"}])
+    assert cited == ["260.5", "382.75", "382.79"]
+    assert unsupported == ["382.75", "382.79"]
+
+
+def test_reading_grade_ignores_bare_section_citations():
+    plain = "You get your money back. The airline must pay it fast."
+    assert A.reading_grade(plain + " See § 382.75(a).") == A.reading_grade(plain + " See.")

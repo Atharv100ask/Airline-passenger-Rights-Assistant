@@ -15,6 +15,7 @@ How it works:
 Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 minutes)
       .venv/bin/python src/run_tests.py --search-only   search hit rate only, no model calls
       .venv/bin/python src/run_tests.py --setup hybrid  use another search setup (stage 7)
+      .venv/bin/python src/run_tests.py --questions heldout --final   the final official run
       .venv/bin/python src/run_tests.py --trial         run even if questions are unchecked;
                                                         results are marked as a trial
 """
@@ -37,6 +38,9 @@ from retrieval import SETUPS, make_engine
 
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "eval" / "questions.csv"
+# dev: the 20 development questions, for runs while building. heldout: the 40 held-out
+# questions, kept for the final official run only (needs --final).
+QUESTION_SETS = {"dev": QUESTIONS, "heldout": ROOT / "eval" / "heldout_questions.csv"}
 RESULTS = ROOT / "results"
 PAUSE = 25          # seconds between questions: about 2 a minute fits 8,000 tokens a minute
 RETRY_WAIT = 60     # seconds to wait after the client's own retries give up
@@ -118,7 +122,8 @@ def write_csv(rows, path):
         w.writerows(rows)
 
 
-def write_sheet(rows, summary, path, model, search_only=False, trial=False, setup="keyword"):
+def write_sheet(rows, summary, path, model, search_only=False, trial=False, setup="keyword",
+                question_set="dev"):
     """Results tab (one row per question, with a hand_score dropdown) and a Summary tab whose
     formulas count from the Results tab, so the summary updates as hand scores are entered."""
     wb = Workbook()
@@ -171,6 +176,7 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     s.append(["Model", model if not search_only else "none (search only)"])
     s.append(["Run", path.stem])
     s.append(["Search setup", setup])
+    s.append(["Question set", question_set])
     if trial:
         s.append(["TRIAL", "Some questions weren't checked by hand; these results don't count."])
     s.append(["Questions", f"{summary['answers']} answer, {summary['declines']} decline"])
@@ -217,6 +223,10 @@ def run(questions, engine, client=None, search_only=False, pause=PAUSE):
 
 def main():
     parser = argparse.ArgumentParser(description="Run and score the test set.")
+    parser.add_argument("--questions", choices=list(QUESTION_SETS), default="dev",
+                        help="dev (default): the 20 development questions; heldout: the final test set")
+    parser.add_argument("--final", action="store_true",
+                        help="required with --questions heldout: confirms this is the final official run")
     parser.add_argument("--trial", action="store_true",
                         help="run even if some questions are unchecked; results are named and marked as a trial")
     parser.add_argument("--setup", choices=SETUPS, default="keyword",
@@ -227,7 +237,10 @@ def main():
                         help=f"seconds between questions (default {PAUSE})")
     args = parser.parse_args()
 
-    questions = load_questions()
+    if args.questions == "heldout" and not args.final:
+        sys.exit("The held-out questions are kept for the final official run. "
+                 "Add --final only when everything is built (see docs/test_plan.md).")
+    questions = load_questions(QUESTION_SETS[args.questions])
     missing = unchecked(questions)
     if missing and args.trial:
         print(f"TRIAL RUN: {len(missing)} questions aren't checked yet. These results don't count "
@@ -245,13 +258,14 @@ def main():
 
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
-    name = f"search_{args.setup}_{stamp}" if args.search_only else f"run_{args.setup}_{stamp}"
+    name = (f"{args.questions}_search_{args.setup}_{stamp}" if args.search_only
+            else f"{args.questions}_run_{args.setup}_{stamp}")
     if args.trial and missing:
         name = f"trial_{name}"
     summary = summarize(rows)
     write_csv(rows, RESULTS / f"{name}.csv")
     write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only,
-                trial=bool(args.trial and missing), setup=args.setup)
+                trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions)
 
     print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
     if not args.search_only:

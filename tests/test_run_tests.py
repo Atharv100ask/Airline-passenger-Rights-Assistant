@@ -100,3 +100,20 @@ def test_run_writes_csv_and_scoring_sheet(tmp_path):
 def test_search_only_makes_no_model_calls():
     rows = R.run([q("A1")], KeywordSearch(), client=None, search_only=True)
     assert rows[0]["search_hit"] in ("yes", "no") and rows[0]["status"] == ""
+
+
+def test_heldout_set_is_frozen_and_well_formed():
+    # Reads the file only: the held-out set is never run before the final official run.
+    rows = R.load_questions(R.QUESTION_SETS["heldout"])
+    assert sum(q["kind"] == "answer" for q in rows) == 32 and sum(q["kind"] == "decline" for q in rows) == 8
+    assert not R.unchecked(rows)
+    assert not {q["id"] for q in rows} & {q["id"] for q in QUESTIONS}
+
+
+@pytest.mark.parametrize("module", ["run_tests", "compare_search"])
+def test_heldout_needs_final(module, monkeypatch):
+    import importlib
+    mod = importlib.import_module(module)
+    monkeypatch.setattr("sys.argv", [module, "--questions", "heldout"])
+    with pytest.raises(SystemExit, match="final official run"):
+        mod.main()
