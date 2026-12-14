@@ -15,6 +15,8 @@ How the assistant is tested against the acceptance targets in [requirements.md](
 | `next_steps_expected` | `yes` when the question is about something that went wrong, so the answer must give the complaint route (FR-9) |
 | `checked` | `yes` once a person has checked the row against the rule text and DOT's consumer pages |
 
+**The held-out set.** [eval/heldout_questions.csv](../eval/heldout_questions.csv) holds 40 more questions (32 to answer, 8 to decline) with the same columns, also checked by hand. They are kept for the final official run and not run before it, not even search-only or as a trial, so they show whether changes made while building carry over to questions nobody tuned against. All trial runs use `eval/questions.csv`.
+
 **How the questions were written**
 - Drafted by an AI model other than the one being tested, then checked by hand: every expected section and key point against the rule text, and the answer against DOT's consumer pages.
 - Worded the way a traveler would ask, not in the rules' language, so keyword search isn't favored.
