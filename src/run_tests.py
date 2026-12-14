@@ -9,8 +9,10 @@ How it works:
      and tries again, then stops and keeps what it has.
   3. Score each question by script: search hit, status, citations, next steps, reading
      level. Answer accuracy is left for a person to score in the sheet.
-  4. Write results/run_<date-time>.csv and a scoring sheet, results/run_<date-time>.xlsx,
-     with a Summary tab that compares every measure with its target.
+  4. Write each question's row to results/<run name>.csv as soon as it's scored, so a run
+     that stops early (Ctrl-C, or a rate limit that isn't lifted) keeps what it has and can
+     be resumed with --resume. When every question has a row, write a scoring sheet,
+     results/<run name>.xlsx, with a Summary tab that compares every measure with its target.
 
 Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 minutes)
       .venv/bin/python src/run_tests.py --search-only   search hit rate only, no model calls
@@ -20,12 +22,16 @@ Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 
       .venv/bin/python src/run_tests.py --questions heldout --final   the final official run
       .venv/bin/python src/run_tests.py --trial         run even if questions are unchecked;
                                                         results are marked as a trial
+      add --resume results/<run name>.csv (with the options the run started with) to continue
+      a run that stopped early; questions that ended in an error are tried again
 """
 
 import argparse
 import csv
 import datetime
 import math
+import re
+import shlex
 import statistics
 import sys
 import time
@@ -225,6 +231,61 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     wb.save(path)
 
 
+NUMERIC = ("reading_grade", "input_tokens", "output_tokens", "seconds")
+STAMP = re.compile(r"\d{8}-\d{4}")
+
+
+def append_row(row, path):
+    """Add one scored row to the run's CSV right away, so a stopped run keeps it."""
+    new = not path.exists() or path.stat().st_size == 0
+    with open(path, "a", newline="", encoding="utf-8-sig" if new else "utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        if new:
+            w.writeheader()
+        w.writerow(row)
+        f.flush()
+
+
+def load_rows(path):
+    """Rows from a run's CSV, with numbers turned back into numbers."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k in NUMERIC:
+            if r.get(k, "") != "":
+                r[k] = float(r[k]) if "." in r[k] else int(r[k])
+    return rows
+
+
+def finished(rows):
+    """Rows that count as done on resume. Errors (and rows with no status) are tried again."""
+    return [r for r in rows if r["status"] not in ("", "error")]
+
+
+def run_name(question_set, setup, stamp, baseline=False, search_only=False, no_rewrite=False,
+             trial=False):
+    name = (f"{question_set}_search_{setup}_{stamp}" if search_only
+            else f"{question_set}_baseline_{stamp}" if baseline
+            else f"{question_set}_run_{setup}{'_norewrite' if no_rewrite else ''}_{stamp}")
+    return f"trial_{name}" if trial else name
+
+
+def resume_command(csv_path, argv=None):
+    """The command that continues this run: the same options, plus --resume <csv>."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    kept, skip = [], False
+    for a in argv:
+        if skip:
+            skip = False
+        elif a == "--resume":
+            skip = True
+        elif not a.startswith("--resume="):
+            kept.append(a)
+    path = Path(csv_path).resolve()
+    shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    return ".venv/bin/python src/run_tests.py " + shlex.join(kept + ["--resume", str(shown)])
+
+
 def answer_with_retries(q, engine, client, rewrite=True, baseline=False):
     for attempt in range(3):
         try:
@@ -240,28 +301,38 @@ def answer_with_retries(q, engine, client, rewrite=True, baseline=False):
 
 
 def run(questions, engine, client=None, search_only=False, pause=PAUSE, rewrite=True,
-        baseline=False):
+        baseline=False, csv_path=None):
+    """Answer and score the questions in order. With csv_path, each row is appended to that
+    file as soon as it's scored. Stops early, keeping the rows so far, on Ctrl-C or when the
+    rate limit isn't lifted; the caller sees which questions have no row."""
     rows = []
     for i, q in enumerate(questions):
-        if search_only:
-            results = engine.search(q["question"], A.K)
-            result = {"retrieved_sections": [r["section"] for r in results]}
-        else:
-            if i:
-                time.sleep(pause)
-            print(f"{q['id']} ...", end=" ", flush=True)
-            try:
-                result = answer_with_retries(q, engine, client, rewrite, baseline)
-            except groq.RateLimitError:
-                print("\nThe rate limit wasn't lifted (the daily limit may be used up). "
-                      "Saving the questions answered so far.")
-                break
-            except groq.APIError as e:  # one question failing shouldn't lose the whole run
-                result = {"status": "error", "stop_reason": f"API error: {e.__class__.__name__}",
-                          "retrieved_sections": [], "cited_sections": [], "passages": [],
-                          "problem_reported": False, "disability_related": False}
-            print(result["status"], flush=True)
-        rows.append(score(q, result))
+        try:
+            if search_only:
+                results = engine.search(q["question"], A.K)
+                result = {"retrieved_sections": [r["section"] for r in results]}
+            else:
+                if i:
+                    time.sleep(pause)
+                print(f"{q['id']} ...", end=" ", flush=True)
+                try:
+                    result = answer_with_retries(q, engine, client, rewrite, baseline)
+                except groq.RateLimitError:
+                    print("\nThe rate limit wasn't lifted (the daily limit may be used up). "
+                          "Stopping; the questions answered so far are kept.")
+                    break
+                except groq.APIError as e:  # one question failing shouldn't lose the whole run
+                    result = {"status": "error", "stop_reason": f"API error: {e.__class__.__name__}",
+                              "retrieved_sections": [], "cited_sections": [], "passages": [],
+                              "problem_reported": False, "disability_related": False}
+                print(result["status"], flush=True)
+        except KeyboardInterrupt:
+            print("\nStopped (Ctrl-C); the questions answered so far are kept.")
+            break
+        row = score(q, result)
+        rows.append(row)
+        if csv_path:
+            append_row(row, csv_path)
     return rows
 
 
@@ -282,6 +353,9 @@ def main():
                              "answer questions only")
     parser.add_argument("--search-only", action="store_true",
                         help="score search hit rate only, without calling the model")
+    parser.add_argument("--resume", metavar="CSV",
+                        help="continue a run that stopped early, from its results CSV; give the "
+                             "same options the run started with")
     parser.add_argument("--pause", type=float, default=PAUSE,
                         help=f"seconds between questions (default {PAUSE})")
     args = parser.parse_args()
@@ -303,25 +377,57 @@ def main():
 
     if args.baseline:
         questions = [q for q in questions if q["kind"] == "answer"]
+    trial = bool(args.trial and missing)
+    name_for = lambda stamp: run_name(args.questions, args.setup, stamp, args.baseline,
+                                      args.search_only, args.no_rewrite, trial)
+    done = []
+    if args.resume:
+        csv_path = Path(args.resume).resolve()
+        if args.search_only:
+            sys.exit("--search-only runs are free and quick; start a new one instead of resuming.")
+        if not csv_path.exists():
+            sys.exit(f"No such file: {args.resume}")
+        stamp = csv_path.stem.rsplit("_", 1)[-1]
+        if not STAMP.fullmatch(stamp) or csv_path.stem != name_for(stamp):
+            sys.exit(f"{csv_path.name} doesn't match these options: they would continue "
+                     f"{name_for(stamp if STAMP.fullmatch(stamp) else '<stamp>')}.csv. "
+                     "Give the options the run started with (question set, --setup, "
+                     "--baseline, --no-rewrite, --trial).")
+        ids = {q["id"] for q in questions}
+        old = load_rows(csv_path)
+        if unknown := [r["id"] for r in old if r["id"] not in ids]:
+            sys.exit(f"{csv_path.name} has questions that aren't in this question set: "
+                     f"{', '.join(unknown)}.")
+        done = finished(old)
+        write_csv(done, csv_path)  # drop error rows; they're tried again below
+        print(f"Resuming {csv_path.name}: {len(done)} of {len(questions)} questions done, "
+              f"{len(questions) - len(done)} to go.\n")
+    else:
+        RESULTS.mkdir(exist_ok=True)
+        csv_path = RESULTS / f"{name_for(datetime.datetime.now().strftime('%Y%m%d-%H%M'))}.csv"
+    out_dir, name = csv_path.parent, csv_path.stem
+    done_ids = {r["id"] for r in done}
+    pending = [q for q in questions if q["id"] not in done_ids]
     engine = None if args.baseline else make_engine(args.setup)
     client = None
     if not args.search_only:
         A.load_env()
         client = groq.Groq(max_retries=5)  # waits the server's retry-after time on a 429
-    rows = run(questions, engine, client, args.search_only, args.pause, rewrite=not args.no_rewrite,
-               baseline=args.baseline)
+    rows = run(pending, engine, client, args.search_only, args.pause, rewrite=not args.no_rewrite,
+               baseline=args.baseline, csv_path=csv_path)
 
-    RESULTS.mkdir(exist_ok=True)
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
-    name = (f"{args.questions}_search_{args.setup}_{stamp}" if args.search_only
-            else f"{args.questions}_baseline_{stamp}" if args.baseline
-            else f"{args.questions}_run_{args.setup}{'_norewrite' if args.no_rewrite else ''}_{stamp}")
-    if args.trial and missing:
-        name = f"trial_{name}"
+    by_id = {r["id"]: r for r in done + rows}
+    rows = [by_id[q["id"]] for q in questions if q["id"] in by_id]  # in question order
+    write_csv(rows, csv_path)
+    shown = f"{out_dir.relative_to(ROOT) if out_dir.is_relative_to(ROOT) else out_dir}/{name}"
+    if len(rows) < len(questions):
+        print(f"\nStopped after {len(rows)} of {len(questions)} questions. The rows so far are in "
+              f"{shown}.csv; the scoring sheet is written once every question has a row.")
+        print(f"To continue this run:\n  {resume_command(csv_path)}")
+        sys.exit(1)
     summary = summarize(rows)
-    write_csv(rows, RESULTS / f"{name}.csv")
-    write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only,
-                trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions,
+    write_sheet(rows, summary, out_dir / f"{name}.xlsx", A.MODEL, args.search_only,
+                trial=trial, setup=args.setup, question_set=args.questions,
                 rewrite=not args.no_rewrite, baseline=args.baseline)
 
     t = targets(summary["answers"], summary["declines"])
@@ -332,7 +438,8 @@ def main():
         print(f"Made-up citations: {made_up} answers cite a section that doesn't exist")
         print(f"Reading level:     median grade {summary['reading_median']}")
         print("Answer accuracy:   score it by hand in the sheet's hand_score column")
-        print(f"Saved results/{name}.csv and results/{name}.xlsx")
+        print(f"Saved {shown}.csv and {shown}.xlsx")
+        report_errors(rows, csv_path)
         return
     print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target {t['search_hit']})")
     if not args.search_only:
@@ -342,7 +449,15 @@ def main():
         print(f"Next steps:        {summary['next_steps']} of {summary['next_steps_due']} (target all)")
         print(f"Reading level:     median grade {summary['reading_median']} (target 8 or lower)")
         print(f"Answer accuracy:   score it by hand in the sheet's hand_score column (target {t['answer_accuracy']})")
-    print(f"Saved results/{name}.csv and results/{name}.xlsx")
+    print(f"Saved {shown}.csv and {shown}.xlsx")
+    report_errors(rows, csv_path)
+
+
+def report_errors(rows, csv_path):
+    errors = [r["id"] for r in rows if r["status"] == "error"]
+    if errors:
+        print(f"\n{len(errors)} questions ended in an error ({', '.join(errors)}). "
+              f"To try them again in this run:\n  {resume_command(csv_path)}")
 
 
 if __name__ == "__main__":

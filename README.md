@@ -52,7 +52,7 @@ After every question in `eval/questions.csv` has been checked by hand and marked
 .venv/bin/python src/run_tests.py
 ```
 
-A run takes about 10 minutes on Groq's free tier. It writes `results/run_<date-time>.csv` and a scoring sheet (`.xlsx`): fill in the `hand_score` column, and the Summary tab shows every measure against its target. Add `--search-only` to score search alone, with no model calls.
+A run takes about 10 minutes on Groq's free tier. It writes each question's result to `results/<run name>.csv` as it goes, then a scoring sheet (`.xlsx`): fill in the `hand_score` column, and the Summary tab shows every measure against its target. If a run stops early (Ctrl-C, or Groq's daily limit), it keeps what it has and prints the command to continue it, which adds `--resume results/<run name>.csv`. Add `--search-only` to score search alone, with no model calls.
 
 ## Compare search setups
 
