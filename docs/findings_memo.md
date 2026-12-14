@@ -1,10 +1,10 @@
 # Findings: Airline Passenger Rights Assistant
 
-**Date:** December 2026 · **Status:** draft; answer accuracy (marked __) still being scored by hand
+**Date:** December 2026
 
 ## Bottom line
 
-The assistant points travelers to the right federal rule far more often than an AI chatbot answering from memory: 72% of the time, against 19%. It is **not ready to try with real travelers yet.** It missed two of its targets, the right rule for disability questions is often not found, and __ of 32 answers were fully correct (target 24).
+The assistant is **not ready to try with real travelers.** Only 9 of 32 answers were fully correct, far below the target of 24. Most of the others were on the right track but left out a condition that matters. It still does much better than an AI chatbot answering from memory: that chatbot was fully correct on none of the 32, cited the right rule 19% of the time against the assistant's 72%, and often gave out-of-date dollar amounts.
 
 ## What was tested
 
@@ -14,7 +14,7 @@ The assistant answers travelers' questions using five parts of the federal airli
 
 | Measure | What it means | Result | Target | Met? |
 |---|---|---|---|---|
-| Answer accuracy | Answers a reviewer marked fully correct | __ of 32 (__%) | 24 (73%) | __ |
+| Answer accuracy | Answers a reviewer marked fully correct | 9 of 32 (28%) | 24 (73%) | **No** |
 | Finds the rule | The right rule section was among the 5 shown to the AI | 27 of 32 (84%) | 26 (80%) | Yes |
 | Cites the rule | The answer names the right rule section | 23 of 32 (72%) | 28 (87%) | **No** |
 | Declines correctly | Out-of-scope questions it declined | 8 of 8 | 8 of 8 | Yes |
@@ -22,15 +22,22 @@ The assistant answers travelers' questions using five parts of the federal airli
 | Complaint steps | Answers about something going wrong that say how to complain | 16 of 16 | All | Yes |
 | Reading level | Median US school grade needed to read the answers | 8.5 | 8 or lower | **No** |
 
+Each answer was scored as fully correct, partly correct (right direction, but missing a key point or adding a wrong one) or wrong.
+
+| | Fully correct | Partly correct | Wrong |
+|---|---|---|---|
+| Assistant | 9 | 17 | 6 |
+| AI from memory | 0 | 20 | 12 |
+
 ## Compared with asking an AI directly
 
-The same AI model, given the same instructions but no rule text, cited the right section on 6 of 32 questions (19%). Four answers cited sections that don't exist. Five used out-of-date dollar limits, such as $3,800 for a lost bag where the current rule says $4,700. It was fully correct on __ of 32, against __ for the assistant. It reads a little more easily (grade 7.2), likely because it includes fewer of the rules' conditions.
+The same AI model, given the same instructions but no rule text, was wrong twice as often (12 answers against 6) and never fully correct. Four answers cited sections that don't exist. Five used out-of-date dollar limits, such as $3,800 for a lost bag where the current rule says $4,700. It also often added conditions that aren't in the rules, such as a deadline of 30 days or a limit to planes with more than 30 seats. It reads a little more easily (grade 7.2), likely because it includes fewer of the rules' conditions.
 
 ## What goes wrong
 
-- **The right rule isn't found (5 questions).** Four are disability questions. The disability rules have 76 sections with similar wording. *Example:* asked whether an airline can allow only two wheelchair users per flight, it answered from the wheelchair-storage rules instead of the rule on limiting numbers.
-- **It has the rule but says "not found" (2).** *Example:* a traveler moved from business to economy asked for a refund. The refund rule was in front of it, but it said the rules don't cover this.
-- **It cites a nearby rule instead (1).** *Example:* for an emotional-support cat, it cited the service-animal rules instead of the definition that settles the question.
+- **A condition is left out or misstated (most of the 17 partly correct answers).** *Example:* on a refund paid in airline miles, it gave the card refund but didn't say the traveler must agree to take miles.
+- **Wrong complaint deadline in the standard wording (2).** For disability complaints, the fixed complaint steps say the airline has 60 days to reply. Under the disability rules it is 30.
+- **The right rule isn't found, or it says "not found" (5).** Four are disability questions; the disability rules have 76 sections with similar wording. *Example:* asked how many service dogs a traveler can bring, it said the rules don't cover it.
 - **It refuses a fair question (1).** A bag-fee refund for a late bag on a London–Boston flight was declined as an international lost-bag claim. The wording that caused this was added during building to fix a different question. It is the kind of mistake that testing on new questions is meant to catch.
 
 ## Speed and cost
@@ -39,8 +46,9 @@ Answers took a median of 2.6 seconds; none took more than 15. Each question used
 
 ## Before trying it with travelers
 
-1. Improve how disability rules are found, then test again on a fresh set of new questions.
-2. Narrow the international lost-bag decline so it no longer blocks bag-fee refunds.
-3. Shorten sentences to reach grade 8.
+1. Make answers include every condition in the rule, for example by checking each answer against the rule text before it is shown.
+2. Fix the disability complaint deadline, and improve how disability rules are found.
+3. Narrow the international lost-bag decline, and shorten sentences to reach grade 8.
+4. Test again on a fresh set of new questions.
 
-**Limits of this test:** 32 questions is a small sample, and one person wrote the questions and scored the answers.
+**Limits of this test:** 32 questions is a small sample, and one person wrote the questions and scored the answers, knowing which answers came from which system.

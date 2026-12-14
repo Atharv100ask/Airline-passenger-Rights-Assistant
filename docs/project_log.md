@@ -207,4 +207,15 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - Cost: about 3,500 input and 600 output tokens a question. Groq's pages list two prices for this model ($0.15/$0.60 and $0.33/$0.71 per million tokens); at the higher one, a question costs about 0.16 cents, within NFR-3's 5 cents. The runs used the free tier.
   - Out-of-date amounts: five held-out baseline answers (H02, H03, H05, H06, H07) gave superseded limits, such as $1,350 and $1,550 for bumping and $3,800 for bags. The assistant's held-out answers used the current ones ($1,075 in H02, $4,700 in H07).
 - **Recommendation in the draft: not ready to try with real travelers.** Two targets were already missed (citation accuracy, reading level) before answer accuracy is known. If hand scores reach the 24-of-32 target, the recommendation stays the same, because of those two misses.
-- **Open:** hand scores, then fill the blanks and finish the bottom line.
+- **Hand scores in** (both held-out sheets, scored by the project owner, not blind):
+
+  | | Fully correct | Partly correct | Wrong |
+  |---|---|---|---|
+  | Assistant | 9 of 32 (28%) | 17 | 6 |
+  | Plain LLM | 0 of 32 | 20 | 12 |
+
+  - **Answer accuracy misses its target badly** (9 against 24). Most misses are `partly`: a condition left out or misstated (for example H17, card refund given but not the traveler's agreement to take miles).
+  - **A fixed-wording bug:** the standard next steps give airlines 60 days to answer a complaint; for disability complaints under Part 382 it is 30 (H25, H26).
+  - The 6 `wrong` answers: four "not found" replies (H03, H13, H24, H28), the H18 wrong decline, and H31, which denied the time limit the 30-minute rule sets. H21, H26 and H29 missed the expected citation but scored `partly`.
+  - The plain LLM was never fully correct; its common faults were invented conditions (a 30-seat test, 30-day deadlines) and out-of-date amounts.
+- **Memo filled in.** The bottom line now leads with answer accuracy; failure types and the "before trying it with travelers" list were reordered to match the hand scores.

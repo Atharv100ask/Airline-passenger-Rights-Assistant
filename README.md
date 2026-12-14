@@ -11,7 +11,7 @@ An assistant that answers travelers' questions about their rights when a flight 
 - [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps)
 - [x] Stage 6: Test set and scores (20 hand-checked development questions in [eval/questions.csv](eval/questions.csv), 40 held-out questions kept for the final run in [eval/heldout_questions.csv](eval/heldout_questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`)
 - [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; final runs of both on the held-out set are in `results/heldout_*`, waiting for hand scores)
-- [ ] Stage 8: Findings memo (draft in [docs/findings_memo.md](docs/findings_memo.md); answer accuracy blank until the held-out answers are hand-scored)
+- [x] Stage 8: Findings memo ([docs/findings_memo.md](docs/findings_memo.md))
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
 
