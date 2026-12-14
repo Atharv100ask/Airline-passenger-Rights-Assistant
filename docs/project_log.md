@@ -162,4 +162,24 @@ What changed from the original plan, and the problems hit at each stage. Updated
 - **Targets restated as shares** of the questions run (requirements section 8), before the held-out run. The runner now works out each target count from the number of questions; the development targets are unchanged.
 - **The first held-out start was stopped on purpose after 5 questions** (H01-H05, all answered). The assistant and the baseline together need about 208K tokens, more than one day's limit, and the runner couldn't yet stop and continue a run. Nothing from it was saved, and its answers weren't looked at; the official run starts again from H01.
 - **Runs can now be stopped and resumed** (`--resume`, see the test plan). Rows are written as each question is answered; a resumed run keeps its name and date-time and counts as one run only if the code, the model and the questions didn't change in between. The assistant's answer code wasn't touched.
-- **Open:** answer runs with the other search setups (budget allowing), then the final held-out run with the assistant and the baseline.
+- **Final official run: the frozen assistant on the 40 held-out questions** (`results/heldout_run_keyword_20261213-2331`, keyword search with question rewriting, code at commit 0c9ebad, run once, start to finish, not resumed). These are the numbers to report. Answer accuracy still needs hand scores.
+
+  | Measure | Result | Target | Met? |
+  |---|---|---|---|
+  | Search hit rate | 27 of 32 (84%) | 26 (80%) | yes |
+  | Citation accuracy | 23 of 32 (72%) | 28 (87%) | **no** |
+  | Correct declines | 8 of 8 (100%) | 8 | yes |
+  | Wrong declines | 1 of 32 (3%) | at most 2 | yes |
+  | Next steps | 16 of 16 | all | yes |
+  | Reading level (median grade) | 8.5 | 8 or lower | **no** |
+  | Answer accuracy | not hand-scored yet | 24 (73%) | |
+
+  - **Citation accuracy fell well short of the development run** (13 of 15 there, 23 of 32 here). The nine misses are of three kinds:
+    - **Search misses (5): H03, H21, H26, H28, H31.** The right section never reached the model, the same failure as A11 and A14 on the development set. Four are Part 382 (disability), whose 76 sections share much of their wording, and H03 (a travel voucher offered instead of bumping compensation) went to refund sections instead.
+    - **"Not found" although a needed section was retrieved (2): H13, H24.** H13 (downgrade from business to economy) had the refund rule 260.6 and its definitions but answered "not found". H24 (a charge for wheelchair help) had 382.91 but not the no-charge rule 382.31.
+    - **Answered from a nearby section (1): H29** (what counts as a service animal) cited 382.72 and 382.75 instead of the definition in 382.3, which was retrieved.
+  - **The one wrong decline shows over-tuning to the development set.** H18 (bag fee back after a London-Boston bag arrived 20 hours late) was declined as international baggage. The rule does cover it: 260.5 sets a 15-hour limit for international flights of 12 hours or less. The international-baggage decline wording was tightened during development to stop D03 (a lost bag's liability on a New York-Tokyo trip) from being answered with the bag-fee rule; on new questions it also blocks the bag-fee refund it was written against.
+  - **Reading level drifted up** from 7.3 on the development set to 8.5.
+  - The search hit rate held (84%), and every decline question was declined.
+  - Tokens: 165,578 for the 40 questions (about 4,100 a question).
+- **Open:** hand-score the held-out run, run the plain-LLM baseline on the 32 held-out answer questions, then the findings memo.

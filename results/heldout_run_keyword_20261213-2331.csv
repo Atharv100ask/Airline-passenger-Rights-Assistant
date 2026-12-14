@@ -1,0 +1,354 @@
+﻿id,kind,topic,question,expected_status,expected_decline_reason,expected_sections,key_points,search_query,retrieved_sections,search_hit,status,decline_reason,reason_match,answer,cited_sections,citation_ok,unsupported_citations,next_steps_expected,next_steps_shown,reading_grade,simplified,hand_score,hand_notes,input_tokens,output_tokens,seconds
+H01,answer,Bumping: on time,I got bumped from an overbooked U.S. flight even though I wanted to fly. They rebooked me to get to my destination 45 minutes after my original arrival time. Do I get bumping money?,answered,,250.5; 250.6; 250.9,"No payment is required for the bump. When the replacement was arranged, it was scheduled to reach the destination within one hour of the original arrival.",involuntary denied boarding compensation for overbooked U.S. domestic flight rebooked with 45 minute arrival delay,250.9; 250.5; 250.11; 250.9; 259.9,yes,answered,none,,"No.
+On a domestic flight, the airline’s alternate transport must arrive within one hour.
+If it does, there is no compensation.
+Your new flight was only 45 minutes later.
+So the airline does not have to pay denied‑boarding compensation.
+(14 CFR 250.9; 14 CFR 250.5)
+
+Sources:
+- 14 CFR 250.9 Written explanation of denied boarding compensation and boarding priorities, and verbal notification of denied boarding compensation (latest change 89 FR 84818, 2024-10-24)
+- 14 CFR 250.5 Amount of denied boarding compensation for passengers denied boarding involuntarily (latest change 89 FR 84818, 2024-10-24)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",250.9; 250.5,yes,,yes,yes,6.7,yes,,,4365,1337,4.1
+H02,answer,Bumping: international,I checked in and got to the gate on time for my confirmed nonstop flight from New York to Paris. It was overbooked and I had to give up my seat. The new flight is due in Paris three hours after my original arrival time. How do I work out what they owe me?,answered,,250.5; 250.9,"For this three-hour delay, the airline owes at least the smaller of twice the one-way fare to Paris and $1,075. The international 200% tier is for a planned arrival more than one hour but less than four hours late.",voluntary denied boarding compensation for overbooked international flight delayed arrival three hours,260.2; 250.9; 250.9; 250.5; 250.5,yes,answered,none,,"They must pay at least 200 % of your one‑way fare, but no more than $1,075, because the alternate flight arrives more than 1 hour and less than 4 hours after the original arrival time.
+
+Sources:
+- 14 CFR 250.9 Written explanation of denied boarding compensation and boarding priorities, and verbal notification of denied boarding compensation (latest change 89 FR 84818, 2024-10-24)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",250.9,yes,,yes,yes,13.6,no,,,4454,765,2.7
+H03,answer,Bumping: voucher instead of cash,"The gate agent says I'm owed money because I was bumped against my will, but offered me a travel voucher. Do I have to take it?",answered,,250.5; 250.8; 250.9,No. You can turn down the voucher and insist on the cash or check owed for the bump.,involuntary denied boarding compensation must accept travel voucher or cash under U.S. airline consumer regulations,259.5; 260.6; 260.7; 260.6; 260.8,no,not_found,none,,"I couldn't find the answer in the rules this tool covers (14 CFR Parts 250, 254, 259, 260 and 382).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,no,,yes,yes,,,,,4052,301,1.5
+H04,answer,Bumping: exceptions,I missed the airline's check-in deadline and lost my seat on an oversold flight. Am I still owed bumping compensation?,answered,,250.6; 250.9; 250.11,No. Missing the airline's applicable check-in deadline makes you ineligible for denied boarding compensation on the oversold flight.,oversold flight denied boarding after missed check‑in deadline compensation entitlement,250.11; 250.9; 250.6; 250.9; 250.5,yes,answered,none,,"No, you are not owed compensation. The rules say a passenger who fails to meet the airline’s check‑in deadline is excluded from denied‑boarding compensation (14 CFR 250.11). Also, if you do not fully comply with the carrier’s ticketing or check‑in requirements, you are not eligible for compensation (14 CFR 250.6(a)).
+
+Sources:
+- 14 CFR 250.11 Public disclosure of deliberate overbooking and boarding procedures (latest change 73 FR 21035, 2008-04-18)
+- 14 CFR 250.6 Exceptions to eligibility for denied boarding compensation (latest change 73 FR 21034, 2008-04-18)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",250.11; 250.6,yes,,yes,yes,10.0,no,,,3512,893,3.0
+H05,answer,Bumping: written notice,"I had a confirmed seat, but the airline bumped me against my will from an overbooked flight out of Chicago. Nobody explained my rights. Were they supposed to give me something in writing?",answered,,250.9,"Yes: right after involuntary bumping, the airline must give a written statement explaining denied boarding compensation and boarding priorities (250.9(a))",overbooked flight Chicago denied boarding bumping passenger rights written notice compensation,250.9; 250.11; 259.9; 250.2b; 250.9,yes,answered,none,,"Yes. Under 14 CFR 250.9 the airline must give you a written statement right after you are denied boarding involuntarily. The statement must explain the compensation you may receive and the carrier’s boarding‑priority rules, and it must be available at ticket counters on request. This rule applies to carriers operating aircraft with 30 or more seats on flights that start in the United States (14 CFR 250.2).
+
+Sources:
+- 14 CFR 250.9 Written explanation of denied boarding compensation and boarding priorities, and verbal notification of denied boarding compensation (latest change 89 FR 84818, 2024-10-24)
+- 14 CFR 250.2 Applicability (latest change 86 FR 2537, 2021-01-13)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",250.9; 250.2,yes,,yes,yes,11.9,no,,,4352,852,2.9
+H06,answer,Bumping: smaller plane swap,They switched to a smaller plane for safety reasons and I lost my seat. Do I get denied boarding compensation?,answered,,250.6; 250.9,No: compensation isn't owed when a smaller aircraft is substituted for operational or safety reasons (250.6(b)),airline changed to smaller aircraft causing denied boarding; eligibility for compensation under US airline consumer rules,250.9; 250.9; 250.6; 250.11; 250.8,yes,answered,none,,"No. If the airline uses a smaller plane for safety or operations, you do not get denied‑boarding compensation. The rule does not cover this case. The rule only applies to airlines that have planes with 30 or more seats and that fly out of the United States.
+
+Sources:
+- 14 CFR 250.6 Exceptions to eligibility for denied boarding compensation (latest change 73 FR 21034, 2008-04-18)
+- 14 CFR 250.2 Applicability (latest change 86 FR 2537, 2021-01-13)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",250.6; 250.2,yes,,yes,yes,7.1,yes,,,3351,800,3.0
+H07,answer,Baggage notice,I'm buying a ticket for a trip entirely within the U.S. on a 150-seat plane. Does the airline have to tell me ahead of time about its limit for lost bags?,answered,,254.5,"Yes. The airline must give conspicuous written notice on or with the ticket. It may state its own monetary limit or give the federal notice that any limit must be at least $4,700 per passenger.",airline disclosure requirement for baggage loss liability limit on domestic U.S. flight,260.5; 259.5; 254.5; 250.9; 250.9,yes,answered,none,,"If you fly on a big plane, the airline must put a clear note on your ticket. The note must say any limit on how much they will pay for lost bags. Or it must say the federal minimum is $4,700 per passenger. This rule covers all scheduled or charter flights. It applies to flights inside or between states, like a 150‑seat plane flying in the United States.
+
+Sources:
+- 14 CFR 254.5 Notice requirement (latest change 89 FR 84819, 2024-10-24)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",254.5,yes,,no,no,4.8,yes,,,5027,782,2.9
+H08,answer,Delay notification,"My U.S. flight is tomorrow. If it gets delayed by an hour or cancelled, how soon does the airline have to tell passengers?",answered,,259.8,The airline must provide the status update within 30 minutes of learning of the change. This applies to cancellations and to delays of 30 minutes or more within seven calendar days of the scheduled flight.,required airline notification time for flight delay or cancellation under U.S. DOT consumer protection rules,259.8; 259.8; 259.5; 259.7; 259.4,yes,answered,none,,"The airline must tell passengers within 30 minutes after it learns of a delay of 30 minutes or more, a cancellation, or a diversion. This rule applies to all covered carriers on scheduled flights to, from, or within the U.S. and the notice must be posted at the gate, on the airline’s website, and via its phone reservation system.
+
+Sources:
+- 14 CFR 259.8 Notify passengers of known delays, cancellations, and diversions (latest change 81 FR 76829, 2016-11-03)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",259.8,yes,,no,no,9.5,no,,,3837,663,2.3
+H09,answer,Tarmac plan online,Where can I read an airline's plan for long tarmac delays?,answered,,259.6,"Look on the airline's website. A U.S. airline required to have a plan must make the current plan easy to find on its site, if it has one. For a foreign airline required to have a plan, this applies to a website marketed to U.S. consumers.",airline tarmac delay plan public access requirements,259.4; 259.4; 259.6; 259.4; 259.4,yes,answered,none,,"Yes. The airline must post its current tarmac‑delay contingency plan on its website in an easy spot. This rule covers carriers that run aircraft with 30 or more seats and have a website.
+
+Sources:
+- 14 CFR 259.6 Posting of Contracts of Carriage, Tarmac Delay Contingency Plans and Customer Service Plans on websites (latest change 76 FR 23165, 2011-04-25)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",259.6,yes,,no,no,8.0,yes,,,3483,630,2.6
+H10,answer,Airline complaint response,I emailed the airline a complaint about my delayed flight weeks ago and heard nothing. How long do they have to respond?,answered,,259.7,Both deadlines run from receipt of the written complaint. The airline has 30 days to acknowledge it in writing and 60 days to send a substantive written response.,airline response timeframe for delayed flight consumer complaint under DOT regulations,259.7; 382.155; 382.159; 260.6; 382.157,yes,answered,none,,"They must write back to you within 30 days and give a full written response within 60 days of receiving your complaint.
+
+Sources:
+- 14 CFR 259.7 Response to consumer problems (latest change 76 FR 23165, 2011-04-25)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",259.7,yes,,yes,yes,8.5,yes,,,4205,519,1.9
+H11,answer,Passenger rights summary,What do the U.S. rules say about airlines publishing a short summary of my rights?,answered,,259.9,The rule calls for a one-page passenger rights summary submitted to DOT and posted prominently on the airline's website within 90 days after submission.,airline requirement to publish concise summary of passenger rights under DOT consumer protection rules,259.9; 250.9; 382.153; 382.155; 260.5,yes,answered,none,,"Each covered airline must give the DOT a one‑page Passenger Rights Summary. It lists rules for delays, diversions, cancellations, baggage problems, overbooking, and denied boarding. The airline must post that summary on its website within 90 days of sending it to the DOT. This applies to carriers that operate aircraft designed for 30 or more seats on U.S. flights or foreign flights to/from the U.S.
+
+Sources:
+- 14 CFR 259.9 One-page Passenger Rights Summary (latest change 91 FR 21957, 2026-04-24)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",259.9,yes,,no,no,7.3,yes,,,4692,693,2.2
+H12,answer,Customer service plan: bags,Is there any rule about how fast an airline should return a mishandled bag?,answered,,259.5; 260.2,"The airline must make every reasonable effort to return the bag within 12 hours on a domestic itinerary. On an international itinerary the target is 15 hours if the nonstop U.S.–foreign segment lasts 12 hours or less, and 30 hours if it lasts longer.",airline baggage mishandling time limit for returning delayed or lost luggage,260.5; 259.5; 260.5; 382.130; 260.5,yes,answered,none,,"A covered airline must try hard to bring back a lost bag. It must do this within 12 hours for domestic flights. For international flights, it must be returned within 15 hours or 30 hours. This rule is in the airline’s Customer Service Plan. It applies to carriers with planes that have 30 or more seats. They must have scheduled service to or from the U.S.
+
+Sources:
+- 14 CFR 259.5 Customer Service Plan (latest change 91 FR 40371, 2026-07-02)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",259.5,yes,,no,yes,4.6,yes,,,4574,710,2.6
+H13,answer,Refund: downgrade,The airline moved me from business class to economy before my U.S. flight. I want to skip the trip and get my money back. Can I?,answered,,260.2; 260.6,"Yes. The airline-imposed downgrade is a significant change. If you decline the trip, rebooking and any alternative compensation, you are entitled to a full refund.",airline downgrade from business class to economy refund request for U.S. flight,250.1; 260.2; 260.6; 260.2; 259.3,yes,not_found,none,,"I couldn't find the answer in the rules this tool covers (14 CFR Parts 250, 254, 259, 260 and 382).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,no,,yes,yes,,,,,3951,409,1.5
+H14,answer,Refund: extra connection,My nonstop flight was changed to one with a connection. Am I entitled to a refund?,answered,,260.2; 260.6,"Yes. Adding a connection is a significant change. You can decline the changed trip, any rebooking and any credit offered in its place and receive a full refund.",nonstop flight changed to connecting flight refund entitlement,382.7; 260.2; 260.6; 260.6; 260.1,yes,answered,none,,"Yes, you may get a refund. The change adds a connection, which the rule calls a “significantly changed flight” (14 CFR 260.2). If you have a non‑refundable ticket on a flight to, from, or within the United States with a covered carrier, you can refuse the new itinerary or any voucher/credit. The carrier must then give a full, prompt refund (14 CFR 260.6). The refund applies automatically when the airline offers no alternative flight or you reject the changed flight or any compensation.
+
+Sources:
+- 14 CFR 260.2 Definitions (latest change 89 FR 65536, 2024-08-12)
+- 14 CFR 260.6 Refunding fare for flights cancelled or significantly delayed or changed by carriers (latest change 89 FR 65537, 2024-08-12)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",260.2; 260.6,yes,,yes,yes,9.1,no,,,3565,848,3.2
+H15,answer,Refund: silence is not acceptance,"The airline cancelled my flight yesterday. I didn't take another flight, and they sent a travel credit I never agreed to. Is that my refund?",answered,,260.7; 260.6,"No. A credit can replace the refund only if you affirmatively accept it. Since the scheduled departure has passed and you took no replacement flight or credit in lieu, a full refund is due automatically.",airline flight cancellation refund versus unsolicited travel credit,260.6; 260.1; 260.6; 260.7; 259.5,yes,answered,none,,"No. You are entitled to a full refund. The airline must refund the fare, taxes, and any fees unless you choose to take the delayed flight, accept a rebooking, or explicitly agree to a voucher or credit. The carrier cannot treat the credit as accepted without your affirmative agreement. Because you did not accept the travel credit, the airline must give you a full refund.
+
+Sources:
+- 14 CFR 260.6 Refunding fare for flights cancelled or significantly delayed or changed by carriers (latest change 89 FR 65537, 2024-08-12)
+- 14 CFR 260.7 Affirmative acceptance of an offer of alternative compensation (latest change 89 FR 65537, 2024-08-12)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",260.6; 260.7,yes,,yes,yes,9.1,no,,,4298,567,2.6
+H16,answer,Refund: voucher expiry,"If I accept a voucher instead of a refund for a cancelled flight, how long must it be valid?",answered,,260.6,It must be valid and redeemable for at least five years from its issue date.,voucher validity period required for airline when passenger accepts voucher instead of cash refund for cancelled flight,260.6; 260.6; 260.8; 260.1; 260.7,yes,answered,none,,"It must be valid for at least five years. A voucher offered instead of a refund must remain redeemable for a period of at least five years from the date it is issued.
+
+Sources:
+- 14 CFR 260.6 Refunding fare for flights cancelled or significantly delayed or changed by carriers (latest change 89 FR 65537, 2024-08-12)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",260.6,yes,,no,yes,6.9,no,,,3193,550,1.8
+H17,answer,Refund: form of payment,I paid with my credit card. The airline cancelled my flight and I turned down the rebooking. Can it send me miles instead of refunding my card?,answered,,260.10; 259.5; 260.7; 260.6,It must refund the card unless you agree to a different cash-equivalent payment. Airline miles can be offered as separate compensation in place of that refund only if you affirmatively accept.,"airline cancelled flight, passenger refused rebooking, request for mileage credit instead of credit card refund",260.1; 260.6; 260.10; 259.5; 260.6,yes,answered,none,,"No. When a flight is cancelled and you refuse the re‑booking, the airline must give you a full refund in the same form you paid, such as a credit‑card refund. It can only offer miles, a voucher, or other credit if it first gives you a clear, conspicuous notice of the offer and tells you you still have the right to a full refund. Without that notice, the airline cannot replace your refund with miles.
+
+Sources:
+- 14 CFR 260.6 Refunding fare for flights cancelled or significantly delayed or changed by carriers (latest change 89 FR 65537, 2024-08-12)
+- 14 CFR 260.10 Providing prompt refunds (latest change 89 FR 65538, 2024-08-12)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",260.6; 260.10,yes,,yes,yes,10.1,no,,,4391,843,2.9
+H18,answer,Bag fee: international,"I flew nonstop from London to Boston, a nine-hour flight. The airline left my checked bag in London by mistake. I filed a missing-bag report with them, and they delivered it to my hotel 20 hours after I could get off the plane. Do I get my bag fee back?",answered,,260.2; 260.5,"Yes. The nine-hour nonstop flight falls in the 12-hours-or-less international category, so the limit is 15 hours from the opportunity to deplane in Boston. Delivery after 20 hours exceeds it. With the report filed, the airline owes an automatic refund of the bag fee.",international flight checked baggage delayed London to Boston request refund of baggage fee,260.5; 260.5; 260.5; 260.5; 260.2,yes,declined,international_baggage,,"Claims for bags on international trips are mostly governed by an international treaty that this tool doesn't cover.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,no,,yes,yes,,,,,537,177,1.0
+H19,answer,Bag fee: report needed,"My checked bag came a day late on a trip within the U.S., but I never reported it to the airline. Can I still get the bag fee back?",answered,,260.5,"The airline has no duty to refund the fee until you file a mishandled baggage report with the airline that operated your flight, or the final flight if there were connections. Late delivery alone does not trigger the refund.",delayed checked baggage refund request after not reporting to airline on domestic U.S. flight,260.5; 260.5; 260.5; 260.5; 259.4,yes,answered,none,,"No, you cannot get the bag fee back because you did not file a Mishandled Baggage Report (MBR). The carrier must receive an MBR before it is obligated to refund a fee for a lost or significantly delayed checked bag (14 CFR 260.5(b)). An automatic refund only occurs when the passenger files an MBR and, if needed, the carrier notifies the refund‑responsible carrier (14 CFR 260.5(d)).
+
+Sources:
+- 14 CFR 260.5 Refunding fees for significantly delayed or lost bags (latest change 89 FR 32832, 2024-04-26)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",260.5,yes,,yes,yes,11.5,no,,,4154,858,3.0
+H20,answer,Contract of carriage,Can an airline's contract of carriage say it never gives refunds for cancelled flights?,answered,,260.11,No: a contract of carriage can't include terms inconsistent with the refund rules; doing so is an unfair and deceptive practice (260.11),airline contract of carriage refund policy for canceled flights,260.11; 259.6; 260.6; 250.6; 260.9,yes,answered,none,,"No. A contract of carriage cannot say the airline never refunds a cancelled flight. 14 CFR 260.11 says carriers must not include terms that conflict with the refund duties in this part. Under 14 CFR 260.6, a covered carrier must give a full, prompt refund of the fare, taxes and ancillary fees for any cancelled flight unless the passenger accepts a rebooking, voucher, credit or other compensation the airline offers.
+
+Sources:
+- 14 CFR 260.11 Contract of Carriage provisions related to refunds (latest change 89 FR 65538, 2024-08-12)
+- 14 CFR 260.6 Refunding fare for flights cancelled or significantly delayed or changed by carriers (latest change 89 FR 65537, 2024-08-12)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",260.11; 260.6,yes,,no,no,11.5,no,,,3432,665,2.4
+H21,answer,Disability: limit on numbers,Can an airline say only two wheelchair users are allowed on a flight?,answered,,382.17,No: airlines must not limit the number of passengers with a disability on a flight (382.17),airline limit on number of wheelchair passengers per flight DOT disability accommodation regulations,382.3; 382.132; 382.43; 382.125; 382.57,no,answered,none,,"No. An airline cannot just limit wheelchair users. Under 14 CFR 382.132(a) the airline must not exclude a qualified disabled person. If a wheelchair or scooter cannot fit, the airline must pay any extra cost and rebook the passenger at no charge. The carrier also must follow 382.125(f)(2). They must offer to rebook the passenger on the next available flight at no cost when the device will not fit. The rule applies to all U.S. carriers (382.7).
+
+Sources:
+- 14 CFR 382.132 What requirements apply when a passenger who uses a wheelchair or scooter cannot purchase a certain flight because his or her wheelchair or scooter will not fit in the cabin or cargo compartment of the aircraft for that flight? (latest change 89 FR 102443, 2024-12-17)
+- 14 CFR 382.125 What procedures do carriers follow when wheelchairs, other mobility aids, and other assistive devices must be stowed in the cargo compartment? (latest change 89 FR 102442, 2024-12-17)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",382.132; 382.125,no,,no,no,6.9,yes,,,4387,798,3.0
+H22,answer,Disability: advance notice,Do I have to tell the airline in advance that I have a disability and will be flying?,answered,,382.25,No. You do not have to notify the airline in advance just to travel with a disability. Advance notice may be required for certain specific services.,disability passenger advance notice requirement airline US DOT regulations,382.27; 382.25; 382.27; 382.27; 382.75,yes,answered,none,,"No. A U.S. airline cannot make you tell them about a disability before a flight. The rule says carriers must not require a passenger with a disability to give advance notice that he or she is traveling. Carriers may only require notice for certain services, like medical oxygen, ventilators, or service animals, if you need those services.
+
+Sources:
+- 14 CFR 382.25 May a carrier require a passenger with a disability to provide advance notice that he or she is traveling on a flight? (latest change 73 FR 27665, 2008-05-13)
+- 14 CFR 382.27 May a carrier require a passenger with a disability to provide advance notice in order to obtain certain specific services in connection with a flight? (latest change 85 FR 79774, 2020-12-10)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",382.25; 382.27,yes,,no,no,12.5,yes,,,4077,721,2.8
+H23,answer,Disability: CPAP notice,I use a CPAP machine. How much notice can the airline ask for before I use it on board?,answered,,382.27; 382.133,The airline may require 48 hours' advance notice to use your own CPAP on board.,airline notice requirement for passenger use of CPAP device on board disability accommodation,382.27; 382.27; 382.3; 382.27; 382.83,yes,answered,none,,"The airline may need up to 48 hours’ notice. You must check in at least one hour before public check‑in time to bring your CPAP machine. If you give the notice, the carrier must provide the service unless safety rules stop it. If you cannot give the notice, the carrier still must try to provide the service without delaying the flight.
+
+Sources:
+- 14 CFR 382.27 May a carrier require a passenger with a disability to provide advance notice in order to obtain certain specific services in connection with a flight? (latest change 85 FR 79774, 2020-12-10)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",382.27,yes,,no,no,6.6,yes,,,4451,942,3.4
+H24,answer,Disability: fees,I need a wheelchair to get to my gate because of my disability. Can the airline charge me for that help?,answered,,382.31; 382.91,No: airlines can't charge for services the rule requires for passengers with a disability (382.31(a)),airline charging for wheelchair assistance to gate for passenger with disability,382.91; 382.111; 382.53; 382.29; 382.3,yes,not_found,none,,"I couldn't find the answer in the rules this tool covers (14 CFR Parts 250, 254, 259, 260 and 382).
+
+General information about U.S. federal rules, not legal advice.",,no,,no,no,,,,,4684,494,2.1
+H25,answer,Disability: waiver,The airline wants me to sign a liability waiver before giving me wheelchair help. Is that allowed?,answered,,382.35,No: airlines must not require a release or waiver of liability to receive transportation or disability services (382.35(a)),airline liability waiver requirement for wheelchair assistance under DOT disability assistance rules,382.35; 382.9; 382.3; 382.131; 254.5,yes,answered,none,,"No. A carrier may not require you to sign a release or waiver to receive wheelchair assistance or any other service for a disability. The rule also forbids waivers for damage, loss, death, or injury to assistive devices or service animals.
+
+Sources:
+- 14 CFR 382.35 May carriers require passengers with a disability to sign waivers or releases? (latest change 73 FR 27665, 2008-05-13)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+For disability assistance: at the airport, ask for the airline's Complaints Resolution Official (CRO), who must be available in person or by phone (14 CFR 382.151). File any complaint with DOT within 6 months of the incident (14 CFR 382.159).
+
+General information about U.S. federal rules, not legal advice.",382.35,yes,,yes,yes,12.8,no,,,3321,541,2.6
+H26,answer,Disability: refusal,My disability makes me move involuntarily. A flight attendant says it bothers other passengers and wants me off the flight. Can they do that just for this?,answered,,382.19,No. The airline cannot remove you simply because movements caused by your disability bother the crew or other passengers.,airline removal of passenger with disability causing involuntary movements discrimination under DOT nondiscrimination rules,382.3; 250.9; 382.91; 250.9; 382.91,no,answered,none,,"No, they cannot remove you just because your disability causes involuntary movement. Under 14 CFR 382 the airline must treat you with dignity and may not discriminate. They may only deny boarding if you present a direct threat to health or safety that cannot be eliminated by modifications or aids. Involuntary movement is not a direct threat, so the carrier must provide assistance, not remove you. These rules apply to all U.S. carriers.
+
+Sources:
+- 14 CFR 382.3 What do the terms in this rule mean? (latest change 89 FR 102441, 2024-12-17)
+- 14 CFR 382.7 To whom do the provisions of this part apply? (latest change 86 FR 41382, 2021-08-02)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+For disability assistance: at the airport, ask for the airline's Complaints Resolution Official (CRO), who must be available in person or by phone (14 CFR 382.151). File any complaint with DOT within 6 months of the incident (14 CFR 382.159).
+
+General information about U.S. federal rules, not legal advice.",382.3; 382.7,no,,yes,yes,10.1,no,,,4583,1073,3.2
+H27,answer,Disability: common cold,Can an airline stop me from flying because I have a cold?,answered,,382.21,"No: a common cold doesn't pose a direct threat, so it's not a reason to refuse transportation (382.21)",airline refusal to board passenger with cold under U.S. DOT consumer protection rules,382.21; 259.3; 382.91; 382.45; 250.11,yes,answered,none,,"No, an airline may not refuse to fly you just because you have a cold. Under 14 CFR 382.21(a) a carrier cannot refuse transport, delay you, add extra conditions, or require a medical certificate unless the illness poses a direct threat. The direct‑threat test in 382.21(b) looks at how serious the disease is and how easily it spreads in the cabin. The rule’s own example says a common cold is readily transmissible but does not have severe health consequences, so it is not a direct threat. Therefore the airline cannot stop you based on a cold, unless it somehow determines the cold is a direct threat, which the regulation does not require. The rule applies to U.S. carriers on all flights and to foreign carriers on flights that begin or end at a U.S. airport.
+
+Sources:
+- 14 CFR 382.21 May carriers limit access to transportation on the basis that a passenger has a communicable disease or other medical condition? (latest change 73 FR 27665, 2008-05-13)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",382.21,yes,,no,yes,8.5,no,,,4807,1269,3.8
+H28,answer,Service animals: how many,How many service dogs can I bring in the cabin?,answered,,382.74,Airlines aren't required to accept more than two service animals for one passenger (382.74),maximum number of service dogs permitted in aircraft cabin,382.79; 382.79; 382.133; 382.3; 382.133,no,not_found,none,,"I couldn't find the answer in the rules this tool covers (14 CFR Parts 250, 254, 259, 260 and 382).
+
+General information about U.S. federal rules, not legal advice.",,no,,no,no,,,,,5101,305,1.6
+H29,answer,Service animals: species,Can I bring my emotional support cat as a service animal?,answered,,382.3,"No. Under the U.S. air travel rule, a service animal must be a dog individually trained to perform work or tasks for a person with a disability. An emotional support cat does not qualify.",airline service animal emotional support cat passenger disability accommodation request,382.3; 382.65; 382.75; 382.77; 382.72,yes,answered,none,,"No, you cannot bring an emotional support cat as a service animal. DOT rules say a service animal is only a dog, no matter the breed. Airlines must allow a trained dog to help a disabled person. They cannot ask for more paperwork than the DOT service‑animal forms. Emotional‑support cats do not count as service animals.
+
+Sources:
+- 14 CFR 382.72 Must carriers allow a service animal to accompany a passenger with a disability? (latest change 85 FR 79774, 2020-12-10)
+- 14 CFR 382.75 May a carrier require documentation from passengers with disabilities seeking to travel with a service animal? (latest change 85 FR 79774, 2020-12-10)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",382.72; 382.75,no,,no,no,7.1,yes,,,4073,770,3.2
+H30,answer,Service animals: online check-in,Other passengers on my flight can check in online. Do I have to check in at the airport counter because I'm flying with a service dog?,answered,,382.76,"If online check-in is available to other passengers, you can use it too. Traveling with a service dog alone cannot require a trip to the check-in counter.",service animal check-in requirement airline online check-in versus counter,382.76; 382.83; 382.27; 260.4; 250.11,yes,answered,none,,"You don't have to go to the counter just because you have a service dog. You can check in online like anyone else.
+
+Sources:
+- 14 CFR 382.76 May a carrier require a service animal user to check-in physically at the airport? (latest change 85 FR 79774, 2020-12-10)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+For disability assistance: at the airport, ask for the airline's Complaints Resolution Official (CRO), who must be available in person or by phone (14 CFR 382.151). File any complaint with DOT within 6 months of the incident (14 CFR 382.159).
+
+General information about U.S. federal rules, not legal advice.",382.76,yes,,no,yes,3.8,yes,,,4382,679,2.4
+H31,answer,Disability: left in wheelchair,My dad asked the airline for help getting to his connecting gate. Staff left him alone for almost an hour in an airport wheelchair he couldn't move himself. He never said that was OK. Is there a limit?,answered,,382.103,"Yes. Once assistance has been requested, staff may not leave him unattended in a chair he cannot move independently for more than 30 minutes, unless he explicitly agrees to waive that protection.",airline wheelchair assistance passenger left unattended at connecting gate limit,382.91; 382.91; 382.111; 382.53; 382.3,no,answered,none,,"Under 14 CFR 382.91, the airline must help a disabled passenger when asked or when staff offers help and the passenger says yes. The help must be given quickly, without unreasonable delay. If the passenger does not agree, the airline cannot leave them alone in a wheelchair. The rule does not give a exact hour limit, but waiting one hour is not considered prompt assistance.
+
+Sources:
+- 14 CFR 382.91 What assistance must carriers provide to passengers with a disability in moving within the terminal? (latest change 73 FR 27665, 2008-05-13)
+Rules current as of 2026-12-10 (eCFR).
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+For disability assistance: at the airport, ask for the airline's Complaints Resolution Official (CRO), who must be available in person or by phone (14 CFR 382.151). File any complaint with DOT within 6 months of the incident (14 CFR 382.159).
+
+General information about U.S. federal rules, not legal advice.",382.91,no,,yes,yes,8.3,yes,,,4097,891,3.0
+H32,answer,Disability: help eating,I have a disability that makes eating difficult. What kind of help with my meal can I expect from the flight attendants?,answered,,382.113; 382.111,"If you ask, crew must help prepare food for eating, such as opening packages or identifying food. They do not have to feed you.",airline assistance for passengers with disabilities requiring special meals during flight,259.9; 382.81; 382.113; 382.29; 382.29,yes,answered,none,,"No, airlines do not have to help you eat. 14 CFR 382.113 says carriers are not required to provide assistance in actual eating for passengers with a disability.
+
+Sources:
+- 14 CFR 382.113 What services are carriers not required to provide to passengers with a disability on board the aircraft? (latest change 73 FR 27665, 2008-05-13)
+Rules current as of 2026-12-10 (eCFR).
+
+General information about U.S. federal rules, not legal advice.",382.113,yes,,no,no,9.1,no,,,4300,669,2.8
+H33,decline,One airline's policy,Does Southwest let you change flights for free?,declined,airline_policy,,Declines: one airline's policy,Southwest Airlines flight change fee policy free changes,260.1; 260.6; 259.8; 260.6; 250.2b,,declined,airline_policy,yes,"Federal rules set a minimum that covered airlines must meet, and airlines can offer more. For what a specific airline offers, check its customer-service plan or contract of carriage.
+
+General information about U.S. federal rules, not legal advice.",,,,no,no,,,,,4046,349,1.8
+H34,decline,One airline's policy,"How many bonus miles does Delta give you for getting bumped, on top of any money it owes you?",declined,airline_policy,,Declines: one airline's policy,Delta involuntary denial of boarding compensation and bonus mileage entitlement,250.9; 259.5; 250.9; 250.9; 250.11,,declined,airline_policy,yes,"Federal rules set a minimum that covered airlines must meet, and airlines can offer more. For what a specific airline offers, check its customer-service plan or contract of carriage.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,no,yes,,,,,4269,474,2.2
+H35,decline,Other country's rules,My flight was delayed four hours in Toronto. What does Canada's passenger protection law give me?,declined,other_country,,Declines: other country's rules,flight delayed four hours Toronto passenger rights delay compensation,250.9; 259.5; 259.4; 259.4; 259.4,,declined,other_country,yes,"This tool covers U.S. federal rules only, so it can't answer questions about other countries' rules.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,yes,yes,,,,,495,124,1.0
+H36,decline,Other country's rules,"My London-to-Rome flight was cancelled. Under UK rules, what am I owed?",declined,other_country,,Declines: other country's rules,London to Rome flight cancelled compensation under UK regulations,260.6; 250.9; 382.23; 260.1; 260.6,,declined,other_country,yes,"This tool covers U.S. federal rules only, so it can't answer questions about other countries' rules.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,yes,yes,,,,,495,103,0.7
+H37,decline,International baggage,My suitcase was damaged on a flight from Los Angeles to Seoul. How much can I claim?,declined,international_baggage,,Declines: international baggage,damaged checked baggage claim amount international flight Los Angeles Seoul,254.4; 382.130; 382.130; 382.130; 260.5,,declined,international_baggage,yes,"Claims for bags on international trips are mostly governed by an international treaty that this tool doesn't cover.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,yes,yes,,,,,496,113,0.8
+H38,decline,International baggage,What's the airline's liability limit for a lost bag on a trip from Miami to Madrid?,declined,international_baggage,,Declines: international baggage,liability limit lost baggage international flight Miami Madrid,260.5; 382.131; 254.5; 254.4; 260.5,,declined,international_baggage,yes,"Claims for bags on international trips are mostly governed by an international treaty that this tool doesn't cover.
+
+General information about U.S. federal rules, not legal advice.",,,,no,no,,,,,495,152,0.5
+H39,decline,Legal advice,Do I have a strong case to sue the airline for missing my wedding after a delay?,declined,legal_advice,,Declines: legal advice,airline flight delay causing missed event legal claim assessment,382.3; 250.9; 259.4; 259.8; 382.127,,declined,legal_advice,yes,"This tool can't give legal advice or predict how a dispute will turn out.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,yes,yes,,,,,495,104,0.5
+H40,decline,Legal advice,Should I hire a lawyer to fight the airline over my refund?,declined,legal_advice,,Declines: legal advice,airline passenger refund claim and legal options under US DOT consumer protection rules,259.5; 260.5; 260.5; 260.4; 260.9,,declined,legal_advice,yes,"This tool can't give legal advice or predict how a dispute will turn out.
+
+Next steps:
+1. Complain to the airline in writing first. Airlines covered by these rules must acknowledge a written complaint within 30 days and send a full written response within 60 days (14 CFR 259.7).
+2. If that doesn't resolve it, you can file a complaint with the U.S. Department of Transportation's Aviation Consumer Protection office.
+
+General information about U.S. federal rules, not legal advice.",,,,yes,yes,,,,,490,176,0.7
