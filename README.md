@@ -10,7 +10,7 @@ An assistant that answers travelers' questions about their rights when a flight 
 - [x] Stage 4: Keyword search (`src/search.py`: BM25 over each chunk's heading path and text)
 - [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps)
 - [x] Stage 6: Test set and scores (20 hand-checked development questions in [eval/questions.csv](eval/questions.csv), 40 held-out questions kept for the final run in [eval/heldout_questions.csv](eval/heldout_questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`)
-- [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; the final run on the held-out set comes last)
+- [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; final runs of both on the held-out set are in `results/heldout_*`, waiting for hand scores)
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
 

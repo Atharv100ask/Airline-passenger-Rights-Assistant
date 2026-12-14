@@ -182,4 +182,19 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - **Reading level drifted up** from 7.3 on the development set to 8.5.
   - The search hit rate held (84%), and every decline question was declined.
   - Tokens: 165,578 for the 40 questions (about 4,100 a question).
-- **Open:** hand-score the held-out run, run the plain-LLM baseline on the 32 held-out answer questions, then the findings memo.
+- **Plain-LLM baseline on the held-out set** (`results/heldout_baseline_20261214-0039`, the 32 answer questions, run once, start to finish, the next day on a fresh daily limit). Beside the assistant's held-out run:
+
+  | Measure | Plain LLM | Assistant |
+  |---|---|---|
+  | Citation accuracy | 6 of 32 (19%) | 23 of 32 (72%) |
+  | Made-up citations (section doesn't exist) | 4 answers | none possible: citations are checked against the passages sent |
+  | Reading level (median grade) | 7.2 | 8.5 |
+  | Answer accuracy | not hand-scored yet | not hand-scored yet |
+
+  - **Question by question:** both cite an expected section on 5 questions, only the assistant on 18, only the plain LLM on 1 (H03, the travel-voucher question, where the assistant's search missed).
+  - **Made-up sections:** 250.13 (H02), 254.13 (H12, H18) and 254.9 (H19); none exists.
+  - **The plain LLM answered every question**, including H18 (the bag-fee refund the assistant wrongly declined). It has no scope rules, so it never declines or says "not found".
+  - **It reads more easily** (grade 7.2 against 8.5). The assistant includes more conditions from the rule text, which lengthens sentences.
+  - Whether the assistant's answers are also more often *right*, not just better cited, depends on the hand scores of both sheets.
+  - Tokens: 44,276 for the 32 questions.
+- **Open:** hand-score both held-out sheets, then the findings memo.
