@@ -198,6 +198,20 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - Whether the assistant's answers are also more often *right*, not just better cited, depends on the hand scores of both sheets.
   - Tokens: 44,276 for the 32 questions.
 - **Open:** hand-score both held-out sheets, then fill in the findings memo.
+- **Search comparison on the held-out set** (`results/heldout_search_compare_20261214-1231.csv`, search only, no LLM calls, each question searched as written without rewriting). Run after the final assistant run, so it couldn't influence anything.
+
+  | Setup | Development (15) | Held-out (32) |
+  |---|---|---|
+  | Keyword | 10 | 26 (81%) |
+  | Embedding | 11 | 28 (88%) |
+  | Hybrid | 11 | 27 (84%) |
+  | Reranked | 12 | 27 (84%) |
+
+  - **No setup is clearly better.** The spread is 2 questions out of 32, within chance, and the order changed between the two sets (reranked led on development, embedding on held-out).
+  - **The setups miss different questions.** Embedding found H03, H07, H31 and H32 that keyword missed; keyword found H09 and H29 that embedding missed. Reranking lost H02, which every other setup found.
+  - **H21 and H26 (disability) were missed by every setup**, so a different search method alone won't fix them.
+  - The frozen assistant (keyword plus question rewriting) found 27 of 32, as many as hybrid or reranked, with no extra models.
+  - Answer scores for the other setups weren't run; with no clear search winner, they wouldn't change the conclusion.
 
 ## Stage 8: Findings memo
 
