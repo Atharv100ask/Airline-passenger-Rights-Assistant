@@ -8,9 +8,9 @@ An assistant that answers travelers' questions about their rights when a flight 
 - [x] Stage 2: Download the rules and record their dates (`src/download.py`, which writes [data/sources.csv](data/sources.csv); the XML files themselves aren't in the repo)
 - [x] Stage 3: Extract text and split it by section (`src/prepare.py`: 114 sections, 212 chunks of up to 300 words, each tagged with its section and latest change)
 - [x] Stage 4: Keyword search (`src/search.py`: BM25 over each chunk's heading path and text)
-- [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps; not yet run with a real API key)
-- [ ] Stage 6: Test set and scores (built: 20 draft questions in [eval/questions.csv](eval/questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`; waiting for the questions to be checked by hand before the first run)
-- [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline not built yet)
+- [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps)
+- [x] Stage 6: Test set and scores (20 hand-checked development questions in [eval/questions.csv](eval/questions.csv), 40 held-out questions kept for the final run in [eval/heldout_questions.csv](eval/heldout_questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`)
+- [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; the final run on the held-out set comes last)
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
 
@@ -61,3 +61,11 @@ A run takes about 10 minutes on Groq's free tier. It writes `results/run_<date-t
 ```
 
 Searches every answer question with keyword, embedding, hybrid and reranked search and prints which setups found an expected section in the top 5. The embedding and reranking models (about 200 MB) download on first use and run locally, with no API calls. To answer with a different setup: `src/answer.py "question" --setup reranked`, or `src/run_tests.py --setup reranked`.
+
+## Compare with a plain LLM
+
+```bash
+.venv/bin/python src/run_tests.py --baseline
+```
+
+Sends the 15 answer questions to the same model with the same writing instructions but no rule text, and scores the answers the same way, so the scores show whether giving the model the rules helps. It also counts answers that cite a section number that doesn't exist. To try one question: `src/baseline.py "question"`.

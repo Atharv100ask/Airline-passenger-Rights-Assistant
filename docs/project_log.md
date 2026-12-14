@@ -19,6 +19,7 @@ What changed from the original plan, and the problems hit at each stage. Updated
 | 6 | One test set of 20 questions | 20 development questions (`eval/questions.csv`) for trial runs, plus 40 held-out questions (`eval/heldout_questions.csv`: 32 to answer, 8 to decline) kept for the final official run | 15 answer questions couldn't separate the four search setups: they scored 10 to 11 of 15, and one question is noise. And the development questions have been seen during building, so they can't show whether changes carry over to new questions. |
 | 7 | Compare keyword and embedding search | Compare four setups: keyword, embedding, hybrid (both lists merged with reciprocal rank fusion) and reranked (a reranking model re-scores hybrid's top 20 and keeps the best 5) | Hybrid is the usual design in production retrieval and adds little code once both searches exist. Reranking is the most common next step for improving RAG search, and it targets the stage 4 misses where the right section ranks just outside the top 5; a small reranking model runs locally, with no API cost. With only 114 sections it may not help, and that would be reported too. With 15 answer questions, a difference of 2 or 3 questions is noise, so the results decide what gets claimed. |
 | 7 | A reranking model, unspecified | Small general-purpose models that run on the laptop through fastembed: BAAI/bge-small-en-v1.5 for embeddings and Xenova/ms-marco-MiniLM-L-12-v2 for reranking | No API key or cost, about 200 MB in all, fast on a laptop. Larger models exist, but trying several and keeping the best on 15 questions would tune the choice to this test set. |
+| 7 | Plain-LLM baseline: the same model with no passages, scored the same way | Same writing instructions as the assistant, answer questions only, plus a made-up-citation count | Keeping the instructions the same means the only difference measured is the rule text. Decline questions test the assistant's scope rules, which a plain LLM doesn't have. Citation accuracy alone can't tell a right section from a guessed one, and a plain LLM can cite section numbers that don't exist, so those are counted separately. |
 
 ## To do
 
@@ -141,4 +142,19 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - **A14:** asked whether an airline may demand a doctor's note because of a wheelchair, it answers "no" for the wrong reason, citing the wheelchair-stowage rule (382.132) instead of the medical-certificate rule (382.23).
   - Both are search misses: the traveler's words don't match the rules' words, and neither question rewriting nor the other search setups found these sections.
   - **A15:** says the airline "must pay the original purchase price" for a damaged wheelchair; the rule says compensation is *based on* that price, which isn't the same for partial damage. To be weighed in the hand scores.
-- **Open:** answer runs with each setup, and the plain-LLM baseline, which isn't built yet.
+- **Plain-LLM baseline built** (`src/baseline.py`, `run_tests.py --baseline`). The same model gets the same writing instructions with no rule text; the frozen assistant's code wasn't changed.
+- **Baseline on the development set** (`results/dev_baseline_20261213-2305`, the 15 answer questions), beside development run 5:
+
+  | Measure | Plain LLM | Assistant (run 5) |
+  |---|---|---|
+  | Citation accuracy | 2 of 15 | 13 of 15 |
+  | Made-up citations (section doesn't exist) | 3 answers | none possible: citations are checked against the passages sent |
+  | Reading level (median grade) | 7.8 | 7.3 |
+  | Answer accuracy | not hand-scored yet | not hand-scored yet |
+
+  - **The plain LLM cites nearby sections, not the right ones.** It often lands in the right part but the wrong section: 259.5 instead of 259.4 for tarmac delays, 382.3/382.5/382.7 (definitions and general rules) for disability questions, and 260.5 for the 24-hour cancellation rule, which is in 259.5.
+  - **It uses old or wrong amounts.** A03: 400% of the fare up to $1,350 (the rule says $2,150). A11: a $3,800 baggage limit, a superseded figure; the current rule (254.4) says $4,700. It cites 254.9 for it, which doesn't exist. This is the case for sending the rule text: amounts change with inflation adjustments, and the model's memory lags.
+  - **Some answers are right without the right citation.** A08 describes the 24-hour rule correctly but cites the refund rule; A14 says "no" to the doctor's note without citing 382.23. Hand scores will show how much of the gap is in the answers themselves and how much is only in the citations.
+  - The assistant also misses A11, but for a different reason: it never finds 254.4, so it doesn't give a limit at all.
+  - These are development-set numbers. The reported comparison will be the baseline and the assistant on the held-out set.
+- **Open:** answer runs with the other search setups (budget allowing), restating the targets as percentages, then the final held-out run with the assistant and the baseline.

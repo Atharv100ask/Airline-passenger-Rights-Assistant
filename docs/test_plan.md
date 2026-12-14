@@ -49,6 +49,7 @@ Answer accuracy is judged against the key points, not against how the answer is 
 - **Rate limits:** it pauses between questions to stay under Groq's free-tier limit (about 2 questions a minute), and waits and retries when the limit is hit. A 20-question run takes about 10 minutes.
 - **Output:** each run writes `results/run_<date-time>.csv` and a scoring sheet, `results/run_<date-time>.xlsx`. Fill in the `hand_score` column in the sheet; the Summary tab then shows every measure against its target.
 - **Search only:** `--search-only` scores search hit rate without calling the model. It's free and instant, which is useful for the stage 7 search comparison.
+- **Plain-LLM baseline:** `--baseline` sends only the answer questions to the same model with no rule text and writes `results/<set>_baseline_<date-time>`. Its sheet scores answer accuracy (by hand), citation accuracy, made-up citations and reading level; the assistant's targets are shown for comparison only. Score its answers against the same key points as the assistant's, ideally without first looking at which answer came from which.
 
 ## 4. Reporting
 

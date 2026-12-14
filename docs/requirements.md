@@ -108,7 +108,7 @@ These targets are set before the first test run, so "good enough" is decided bef
 | Next steps | "Something went wrong" questions whose answer gives the complaint route (FR-9) | All of them |
 | Reading level | Median Flesch-Kincaid grade of the 15 answers, with citations removed | 8 or lower |
 
-**Baseline.** The same 15 answer questions are also run through a plain LLM with no search (the same model, no passages) and scored the same way. Claims that the assistant beats asking an LLM directly rest only on this comparison.
+**Baseline.** The same 15 answer questions are also run through a plain LLM with no search (the same model, no passages) and scored the same way. Claims that the assistant beats asking an LLM directly rest only on this comparison. The baseline gets the same writing instructions as the assistant (cite sections, include every condition, plain words, under 170 words), so the only difference is the rule text; it has no screening, simplifying or fixed next steps. Since it has no passages to check citations against, it is also scored on made-up citations: answers that cite a section that doesn't exist in the five parts. Decline questions aren't sent to it, because it has no scope rules.
 
 **Search comparison (stage 7).** Four search setups are compared on the same questions: keyword search (BM25); embedding search; hybrid, which merges the two ranked lists; and reranked, where a reranking model re-scores hybrid's top 20 and sends the best 5 to the LLM. Search hit rate is compared first, since it needs no LLM calls; answer scores follow. With 15 answer questions, a difference of 2 or 3 questions between setups can be chance, so a setup is only called better if the difference holds up question by question.
 

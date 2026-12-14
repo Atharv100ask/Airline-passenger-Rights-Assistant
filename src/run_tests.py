@@ -15,6 +15,8 @@ How it works:
 Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 minutes)
       .venv/bin/python src/run_tests.py --search-only   search hit rate only, no model calls
       .venv/bin/python src/run_tests.py --setup hybrid  use another search setup (stage 7)
+      .venv/bin/python src/run_tests.py --baseline      plain-LLM baseline: same model, no rule
+                                                        text, answer questions only (stage 7)
       .venv/bin/python src/run_tests.py --questions heldout --final   the final official run
       .venv/bin/python src/run_tests.py --trial         run even if questions are unchecked;
                                                         results are marked as a trial
@@ -34,6 +36,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
 import answer as A
+import baseline as B
 from retrieval import SETUPS, make_engine
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +87,7 @@ def score(q, result):
         "decline_reason": result.get("decline_reason", ""),
         "reason_match": (yes(result.get("decline_reason") == q["expected_decline_reason"])
                          if q["kind"] == "decline" and status == "declined" else ""),
-        "answer": A.render(result) if status else "",
+        "answer": result.get("rendered") or (A.render(result) if status else ""),
         "cited_sections": "; ".join(cited),
         "citation_ok": yes(expected & set(cited)) if q["kind"] == "answer" and status else "",
         "unsupported_citations": "; ".join(result.get("unsupported_citations", [])),
@@ -125,7 +128,7 @@ def write_csv(rows, path):
 
 
 def write_sheet(rows, summary, path, model, search_only=False, trial=False, setup="keyword",
-                question_set="dev", rewrite=True):
+                question_set="dev", rewrite=True, baseline=False):
     """Results tab (one row per question, with a hand_score dropdown) and a Summary tab whose
     formulas count from the Results tab, so the summary updates as hand scores are entered."""
     wb = Workbook()
@@ -171,15 +174,23 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
         ("Reading level (median grade)", summary["reading_median"], 8, "<=",
          "Flesch-Kincaid grade of the answers, computed by the script"),
     ]
+    if baseline:  # no search or declines; the targets are the assistant's, shown for comparison
+        lines = [lines[1], lines[2],
+                 ("Made-up citations", f'=COUNTIFS({kind},"answer",{rng("unsupported_citations")},"?*")',
+                  None, None, "answers citing a section that doesn't exist in the five parts"),
+                 lines[6]]
     for i, (name, result, target, op, how) in enumerate(lines, start=2):
-        met = f'=IF(B{i}="","",IF(B{i}{op}C{i},"yes","no"))'
+        met = f'=IF(B{i}="","",IF(B{i}{op}C{i},"yes","no"))' if op else ""
         s.append([name, result, target, met, how])
     s.append([])
     s.append(["Model", model if not search_only else "none (search only)"])
     s.append(["Run", path.stem])
-    s.append(["Search setup", setup])
+    s.append(["Search setup", "none (plain-LLM baseline: no rule text sent)" if baseline else setup])
     s.append(["Question set", question_set])
-    s.append(["Question rewriting", "off" if not rewrite or search_only else "on"])
+    if baseline:
+        s.append(["Targets", "the assistant's targets, shown for comparison; the baseline isn't held to them"])
+    else:
+        s.append(["Question rewriting", "off" if not rewrite or search_only else "on"])
     if trial:
         s.append(["TRIAL", "Some questions weren't checked by hand; these results don't count."])
     s.append(["Questions", f"{summary['answers']} answer, {summary['declines']} decline"])
@@ -192,9 +203,11 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     wb.save(path)
 
 
-def answer_with_retries(q, engine, client, rewrite=True):
+def answer_with_retries(q, engine, client, rewrite=True, baseline=False):
     for attempt in range(3):
         try:
+            if baseline:
+                return B.answer(q["question"], client=client, question_id=q["id"])
             return A.answer(q["question"], engine=engine, client=client, question_id=q["id"],
                             rewrite=rewrite)
         except groq.RateLimitError:
@@ -204,7 +217,8 @@ def answer_with_retries(q, engine, client, rewrite=True):
             time.sleep(RETRY_WAIT)
 
 
-def run(questions, engine, client=None, search_only=False, pause=PAUSE, rewrite=True):
+def run(questions, engine, client=None, search_only=False, pause=PAUSE, rewrite=True,
+        baseline=False):
     rows = []
     for i, q in enumerate(questions):
         if search_only:
@@ -215,7 +229,7 @@ def run(questions, engine, client=None, search_only=False, pause=PAUSE, rewrite=
                 time.sleep(pause)
             print(f"{q['id']} ...", end=" ", flush=True)
             try:
-                result = answer_with_retries(q, engine, client, rewrite)
+                result = answer_with_retries(q, engine, client, rewrite, baseline)
             except groq.RateLimitError:
                 print("\nThe rate limit wasn't lifted (the daily limit may be used up). "
                       "Saving the questions answered so far.")
@@ -241,6 +255,9 @@ def main():
                         help="search setup to use (default keyword)")
     parser.add_argument("--no-rewrite", action="store_true",
                         help="search with the questions as asked, without rewriting them first")
+    parser.add_argument("--baseline", action="store_true",
+                        help="plain-LLM baseline: the same model with no search or rule text, "
+                             "answer questions only")
     parser.add_argument("--search-only", action="store_true",
                         help="score search hit rate only, without calling the model")
     parser.add_argument("--pause", type=float, default=PAUSE,
@@ -250,6 +267,9 @@ def main():
     if args.questions == "heldout" and not args.final:
         sys.exit("The held-out questions are kept for the final official run. "
                  "Add --final only when everything is built (see docs/test_plan.md).")
+    if args.baseline and (args.search_only or args.no_rewrite or args.setup != "keyword"):
+        sys.exit("--baseline uses no search, so it can't be combined with --setup, "
+                 "--no-rewrite or --search-only.")
     questions = load_questions(QUESTION_SETS[args.questions])
     missing = unchecked(questions)
     if missing and args.trial:
@@ -259,16 +279,20 @@ def main():
         sys.exit(f"{len(missing)} questions aren't marked checked = yes in {QUESTIONS.name}: "
                  f"{', '.join(missing)}. Check them by hand first (docs/test_plan.md).")
 
-    engine = make_engine(args.setup)
+    if args.baseline:
+        questions = [q for q in questions if q["kind"] == "answer"]
+    engine = None if args.baseline else make_engine(args.setup)
     client = None
     if not args.search_only:
         A.load_env()
         client = groq.Groq(max_retries=5)  # waits the server's retry-after time on a 429
-    rows = run(questions, engine, client, args.search_only, args.pause, rewrite=not args.no_rewrite)
+    rows = run(questions, engine, client, args.search_only, args.pause, rewrite=not args.no_rewrite,
+               baseline=args.baseline)
 
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
     name = (f"{args.questions}_search_{args.setup}_{stamp}" if args.search_only
+            else f"{args.questions}_baseline_{stamp}" if args.baseline
             else f"{args.questions}_run_{args.setup}{'_norewrite' if args.no_rewrite else ''}_{stamp}")
     if args.trial and missing:
         name = f"trial_{name}"
@@ -276,8 +300,17 @@ def main():
     write_csv(rows, RESULTS / f"{name}.csv")
     write_sheet(rows, summary, RESULTS / f"{name}.xlsx", A.MODEL, args.search_only,
                 trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions,
-                rewrite=not args.no_rewrite)
+                rewrite=not args.no_rewrite, baseline=args.baseline)
 
+    if args.baseline:
+        made_up = sum(bool(r["unsupported_citations"]) for r in rows)
+        print(f"\nPLAIN-LLM BASELINE (no rule text sent), {summary['answers']} answer questions")
+        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (assistant's target 13 of 15)")
+        print(f"Made-up citations: {made_up} answers cite a section that doesn't exist")
+        print(f"Reading level:     median grade {summary['reading_median']}")
+        print("Answer accuracy:   score it by hand in the sheet's hand_score column")
+        print(f"Saved results/{name}.csv and results/{name}.xlsx")
+        return
     print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
     if not args.search_only:
         print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (target 13 of 15)")
