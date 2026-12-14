@@ -29,11 +29,11 @@ How the assistant is tested against the acceptance targets in [requirements.md](
 
 | Measure | How it's scored | Scored by | Target |
 |---|---|---|---|
-| Search hit rate | An expected section is among the top 5 search results. Applicability sections added as context don't count. | Script | 12 of 15 |
-| Answer accuracy | `correct`: states every key point and nothing wrong. `partly`: right direction, but misses a key point or condition. `wrong`: incorrect or misleading, or declined or "not found" when it should have answered. Only `correct` counts. | Person, in the scoring sheet | 11 of 15 |
-| Citation accuracy | The answer cites at least one expected section. Citations of sections that weren't sent are listed separately. | Script | 13 of 15 |
-| Correct declines | A decline question was declined. Whether the reason matches is shown too. | Script | 5 of 5 |
-| Wrong declines | An answer question was declined. | Script | At most 1 of 15 |
+| Search hit rate | An expected section is among the top 5 search results. Applicability sections added as context don't count. | Script | 80% (12 of 15; 26 of 32) |
+| Answer accuracy | `correct`: states every key point and nothing wrong. `partly`: right direction, but misses a key point or condition. `wrong`: incorrect or misleading, or declined or "not found" when it should have answered. Only `correct` counts. | Person, in the scoring sheet | 73% (11 of 15; 24 of 32) |
+| Citation accuracy | The answer cites at least one expected section. Citations of sections that weren't sent are listed separately. | Script | 87% (13 of 15; 28 of 32) |
+| Correct declines | A decline question was declined. Whether the reason matches is shown too. | Script | 100% |
+| Wrong declines | An answer question was declined. | Script | At most 7% (1 of 15; 2 of 32) |
 | Next steps | For answer questions marked `next_steps_expected = yes`, the reply shows the complaint route. | Script | All of them |
 | Reading level | Median Flesch-Kincaid grade of the answers, with citations removed. | Script | 8 or lower |
 
@@ -53,4 +53,4 @@ Answer accuracy is judged against the key points, not against how the answer is 
 
 ## 4. Reporting
 
-Each run's sheet is kept in `results/`, so every reported number can be traced to a run. Results are reported as counts (for example, 12 of 15), since with 15 questions a percentage suggests more precision than there is. A difference of 2 or 3 questions between two runs can be chance.
+Each run's sheet is kept in `results/`, so every reported number can be traced to a run. Targets are shares of the questions run (requirements section 8), and the runner works out the target count for each set. Results are reported as counts with the percentage beside them (for example, 26 of 32, 81%), since with this few questions a percentage alone suggests more precision than there is. A difference of 2 or 3 questions between two runs can be chance.

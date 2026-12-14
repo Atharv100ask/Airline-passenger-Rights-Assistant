@@ -25,9 +25,11 @@ Run:  .venv/bin/python src/run_tests.py                 the full test (about 10 
 import argparse
 import csv
 import datetime
+import math
 import statistics
 import sys
 import time
+from fractions import Fraction
 from pathlib import Path
 
 import groq
@@ -47,7 +49,13 @@ QUESTION_SETS = {"dev": QUESTIONS, "heldout": ROOT / "eval" / "heldout_questions
 RESULTS = ROOT / "results"
 PAUSE = 25          # seconds between questions: about 2 a minute fits 8,000 tokens a minute
 RETRY_WAIT = 60     # seconds to wait after the client's own retries give up
-TARGETS = {"answer": 15, "decline": 5}
+DEV_SET = {"answer": 15, "decline": 5}
+# Acceptance targets as shares of the questions run (requirements section 8). They are the
+# original 20-question targets as exact fractions, so the development set gets back exactly
+# 12, 11, 13, 5 and at most 1, and the held-out set (32 / 8) gets 26, 24, 28, 8 and at most 2.
+AT_LEAST = {"search_hit": Fraction(12, 15), "answer_accuracy": Fraction(11, 15),
+            "citation_ok": Fraction(13, 15), "correct_declines": Fraction(1)}
+AT_MOST = {"wrong_declines": Fraction(1, 15)}
 
 COLUMNS = ["id", "kind", "topic", "question", "expected_status", "expected_decline_reason",
            "expected_sections", "key_points", "search_query", "retrieved_sections", "search_hit", "status",
@@ -120,6 +128,18 @@ def summarize(rows):
     }
 
 
+def targets(answers, declines):
+    """Target counts for a run with this many answer and decline questions."""
+    t = {k: math.ceil(share * (declines if k == "correct_declines" else answers))
+         for k, share in AT_LEAST.items()}
+    t.update({k: math.floor(share * answers) for k, share in AT_MOST.items()})
+    return t
+
+
+def pct(share):
+    return f"{float(share):.0%}"
+
+
 def write_csv(rows, path):
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
@@ -156,17 +176,19 @@ def write_sheet(rows, summary, path, model, search_only=False, trial=False, setu
     rng = lambda name: f"Results!${col[name]}$2:${col[name]}${last}"
     kind = rng("kind")
     s.append(["Measure", "Result", "Target", "Met?", "How it's scored"])
+    t, na, nd = targets(summary["answers"], summary["declines"]), summary["answers"], summary["declines"]
+    of = lambda k, n: f"; target {pct((AT_LEAST | AT_MOST)[k])} of {n}"
     lines = [
-        ("Search hit rate", f'=COUNTIFS({kind},"answer",{rng("search_hit")},"yes")', 12, ">=",
-         "an expected section in the top 5 search results"),
-        ("Answer accuracy", f'=COUNTIFS({kind},"answer",{rng("hand_score")},"correct")', 11, ">=",
-         "hand_score = correct (fill in the Results tab)"),
-        ("Citation accuracy", f'=COUNTIFS({kind},"answer",{rng("citation_ok")},"yes")', 13, ">=",
-         "cites at least one expected section"),
-        ("Correct declines", f'=COUNTIFS({kind},"decline",{rng("status")},"declined")', 5, ">=",
-         "decline questions that were declined"),
-        ("Wrong declines", f'=COUNTIFS({kind},"answer",{rng("status")},"declined")', 1, "<=",
-         "answer questions that were declined"),
+        ("Search hit rate", f'=COUNTIFS({kind},"answer",{rng("search_hit")},"yes")', t["search_hit"], ">=",
+         "an expected section in the top 5 search results" + of("search_hit", na)),
+        ("Answer accuracy", f'=COUNTIFS({kind},"answer",{rng("hand_score")},"correct")', t["answer_accuracy"], ">=",
+         "hand_score = correct (fill in the Results tab)" + of("answer_accuracy", na)),
+        ("Citation accuracy", f'=COUNTIFS({kind},"answer",{rng("citation_ok")},"yes")', t["citation_ok"], ">=",
+         "cites at least one expected section" + of("citation_ok", na)),
+        ("Correct declines", f'=COUNTIFS({kind},"decline",{rng("status")},"declined")', t["correct_declines"], ">=",
+         "decline questions that were declined" + of("correct_declines", nd)),
+        ("Wrong declines", f'=COUNTIFS({kind},"answer",{rng("status")},"declined")', t["wrong_declines"], "<=",
+         "answer questions that were declined; at most " + pct(AT_MOST["wrong_declines"]) + f" of {na}"),
         ("Next steps", f'=COUNTIFS({kind},"answer",{rng("next_steps_expected")},"yes",'
                        f'{rng("next_steps_shown")},"yes")',
          f'=COUNTIFS({kind},"answer",{rng("next_steps_expected")},"yes")', ">=",
@@ -302,23 +324,24 @@ def main():
                 trial=bool(args.trial and missing), setup=args.setup, question_set=args.questions,
                 rewrite=not args.no_rewrite, baseline=args.baseline)
 
+    t = targets(summary["answers"], summary["declines"])
     if args.baseline:
         made_up = sum(bool(r["unsupported_citations"]) for r in rows)
         print(f"\nPLAIN-LLM BASELINE (no rule text sent), {summary['answers']} answer questions")
-        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (assistant's target 13 of 15)")
+        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (assistant's target {t['citation_ok']})")
         print(f"Made-up citations: {made_up} answers cite a section that doesn't exist")
         print(f"Reading level:     median grade {summary['reading_median']}")
         print("Answer accuracy:   score it by hand in the sheet's hand_score column")
         print(f"Saved results/{name}.csv and results/{name}.xlsx")
         return
-    print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target 12 of 15)")
+    print(f"\nSearch hit rate:   {summary['search_hit']} of {summary['answers']} (target {t['search_hit']})")
     if not args.search_only:
-        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (target 13 of 15)")
-        print(f"Correct declines:  {summary['correct_declines']} of {summary['declines']} (target 5 of 5)")
-        print(f"Wrong declines:    {summary['wrong_declines']} of {summary['answers']} (target at most 1)")
+        print(f"Citation accuracy: {summary['citation_ok']} of {summary['answers']} (target {t['citation_ok']})")
+        print(f"Correct declines:  {summary['correct_declines']} of {summary['declines']} (target {t['correct_declines']})")
+        print(f"Wrong declines:    {summary['wrong_declines']} of {summary['answers']} (target at most {t['wrong_declines']})")
         print(f"Next steps:        {summary['next_steps']} of {summary['next_steps_due']} (target all)")
         print(f"Reading level:     median grade {summary['reading_median']} (target 8 or lower)")
-        print("Answer accuracy:   score it by hand in the sheet's hand_score column")
+        print(f"Answer accuracy:   score it by hand in the sheet's hand_score column (target {t['answer_accuracy']})")
     print(f"Saved results/{name}.csv and results/{name}.xlsx")
 
 

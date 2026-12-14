@@ -96,17 +96,19 @@ Version 1 uses the rules as of 2026-12-10. The download date, file sizes and che
 
 ## 8. Acceptance targets
 
-These targets are set before the first test run, so "good enough" is decided before seeing results. Version 1 uses 20 test questions: 15 the assistant should answer and 5 it should decline. With so few questions, targets are stated as counts.
+These targets are set before the first test run, so "good enough" is decided before seeing results. They were first written as counts for the 20 development questions: 15 the assistant should answer and 5 it should decline. Before the final run they were restated as shares of the questions, so the same bar applies to the 40 held-out questions (32 to answer, 8 to decline). The bar itself didn't change: each share is the original count out of 15 (or 5), and the target count for a set is the smallest count that reaches the share (for wrong declines, the largest count that stays within it).
 
-| Measure | Definition | Target (v1) |
-|---|---|---|
-| Search hit rate | Answer questions with an expected section in the top 5 search results | 12 of 15 (80%) |
-| Answer accuracy | Answer questions marked fully correct | 11 of 15 (73%) |
-| Citation accuracy | Answers that cite an expected section | 13 of 15 (87%) |
-| Correct declines | Decline questions it declined | 5 of 5 (100%) |
-| Wrong declines | Answer questions it declined | At most 1 of 15 |
-| Next steps | "Something went wrong" questions whose answer gives the complaint route (FR-9) | All of them |
-| Reading level | Median Flesch-Kincaid grade of the 15 answers, with citations removed | 8 or lower |
+| Measure | Definition | Target | Development set (15 / 5) | Held-out set (32 / 8) |
+|---|---|---|---|---|
+| Search hit rate | Answer questions with an expected section in the top 5 search results | 80% (12 of 15) | 12 of 15 | 26 of 32 |
+| Answer accuracy | Answer questions marked fully correct | 73% (11 of 15) | 11 of 15 | 24 of 32 |
+| Citation accuracy | Answers that cite an expected section | 87% (13 of 15) | 13 of 15 | 28 of 32 |
+| Correct declines | Decline questions it declined | 100% | 5 of 5 | 8 of 8 |
+| Wrong declines | Answer questions it declined | At most 7% (1 of 15) | At most 1 of 15 | At most 2 of 32 |
+| Next steps | "Something went wrong" questions whose answer gives the complaint route (FR-9) | All of them | All | All |
+| Reading level | Median Flesch-Kincaid grade of the answers, with citations removed | 8 or lower | 8 or lower | 8 or lower |
+
+The percentages are rounded for reading; the scripts use the exact shares (11 of 15 is 73.3%, so 23 of 32, at 71.9%, falls short and the held-out target is 24).
 
 **Baseline.** The same 15 answer questions are also run through a plain LLM with no search (the same model, no passages) and scored the same way. Claims that the assistant beats asking an LLM directly rest only on this comparison. The baseline gets the same writing instructions as the assistant (cite sections, include every condition, plain words, under 170 words), so the only difference is the rule text; it has no screening, simplifying or fixed next steps. Since it has no passages to check citations against, it is also scored on made-up citations: answers that cite a section that doesn't exist in the five parts. Decline questions aren't sent to it, because it has no scope rules.
 

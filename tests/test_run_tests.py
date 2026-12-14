@@ -18,8 +18,8 @@ QUESTIONS = R.load_questions()
 def test_question_set_shape():
     ids = [q["id"] for q in QUESTIONS]
     assert len(ids) == len(set(ids)) == 20
-    assert sum(q["kind"] == "answer" for q in QUESTIONS) == R.TARGETS["answer"]
-    assert sum(q["kind"] == "decline" for q in QUESTIONS) == R.TARGETS["decline"]
+    assert sum(q["kind"] == "answer" for q in QUESTIONS) == R.DEV_SET["answer"]
+    assert sum(q["kind"] == "decline" for q in QUESTIONS) == R.DEV_SET["decline"]
     for q in QUESTIONS:
         assert q["question"].strip() and q["key_points"].strip(), q["id"]
         assert q["next_steps_expected"] in ("yes", "no"), q["id"]
@@ -117,3 +117,22 @@ def test_heldout_needs_final(module, monkeypatch):
     monkeypatch.setattr("sys.argv", [module, "--questions", "heldout"])
     with pytest.raises(SystemExit, match="final official run"):
         mod.main()
+
+
+def test_targets_keep_the_development_counts_and_scale_to_the_heldout_set():
+    # Restating the targets as shares must not move the bar on the development set.
+    assert R.targets(15, 5) == {"search_hit": 12, "answer_accuracy": 11, "citation_ok": 13,
+                                "correct_declines": 5, "wrong_declines": 1}
+    assert R.targets(32, 8) == {"search_hit": 26, "answer_accuracy": 24, "citation_ok": 28,
+                                "correct_declines": 8, "wrong_declines": 2}
+
+
+@needs_chunks
+def test_sheet_targets_follow_the_number_of_questions(tmp_path):
+    questions = [q(f"A{i}") for i in range(32)] + [q(f"D{i}", kind="decline", expected="", reason="legal_advice")
+                                                   for i in range(8)]
+    rows = R.run(questions, KeywordSearch(), search_only=True)
+    R.write_sheet(rows, R.summarize(rows), tmp_path / "t.xlsx", "test-model", search_only=True)
+    summary = load_workbook(tmp_path / "t.xlsx")["Summary"]
+    assert [summary.cell(row=i, column=3).value for i in range(2, 7)] == [26, 24, 28, 8, 2]
+    assert "80% of 32" in summary["E2"].value
