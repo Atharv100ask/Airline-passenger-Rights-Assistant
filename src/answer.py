@@ -85,17 +85,23 @@ NEXT_STEPS_DISABILITY = ("For disability assistance: at the airport, ask for the
                          "of the incident (14 CFR 382.159).")
 DISCLAIMER = "General information about U.S. federal rules, not legal advice."
 
-DECLINE_RULES = """  - "airline_policy": it asks what a particular airline offers beyond the federal rules, \
+AIRLINE_POLICY_RULE = """  - "airline_policy": it asks what a particular airline offers beyond the federal rules, \
 such as its contract of carriage, customer-service plan or loyalty program. A question that \
 only mentions "the airline", or where the ticket was bought, is not about airline policy: \
 decide it by what it asks.
-  - "other_country": it asks about another country's rules, such as EU delay compensation.
+"""
+# Declines the screening step can decide from the question alone. Whether a question is about
+# airline policy depends on whether the federal rules cover it, so only the answer step,
+# which sees the rule text, decides that one.
+SCREENED_DECLINE_RULES = """  - "other_country": it asks about another country's rules, such as EU delay compensation.
   - "international_baggage": it asks how much can be claimed, or what the airline must \
 pay, for a bag lost, damaged or delayed on a trip to or from another country, even when a \
 passage about refunding bag fees seems related.
   - "legal_advice": it asks whether to sue, whether a complaint or claim will succeed, how \
 a dispute will turn out, or for legal advice.
 """
+DECLINE_RULES = AIRLINE_POLICY_RULE + SCREENED_DECLINE_RULES
+SCREENED_DECLINES = ["other_country", "international_baggage", "legal_advice"]
 
 SYSTEM = f"""You answer travelers' questions about their rights under U.S. Department of \
 Transportation rules. You use only the passages sent with each question: excerpts from \
@@ -159,8 +165,9 @@ U.S. Department of Transportation airline consumer rules (14 CFR Parts 250, 254,
 and 382). Do two things.
 
 1. Decide whether the question is out of scope. Set decline_reason to:
-{DECLINE_RULES}  - "none": anything else, including questions about whether or how these U.S. rules \
-apply to a particular flight or airline.
+{SCREENED_DECLINE_RULES}  - "none": anything else, including questions about whether or how these U.S. rules \
+apply to a particular flight or airline, and questions about an airline's own policy, which \
+are decided later.
 2. Rewrite the question as a search query, using the formal terms those rules would use for \
 the same things. Keep the facts that matter (domestic or international trip, what went \
 wrong, who is affected). Don't include part or section numbers. Under 30 words.
@@ -171,7 +178,7 @@ and disability_related to true when it concerns a passenger with a disability.""
 SCREEN_SCHEMA = {
     "type": "object",
     "properties": {
-        "decline_reason": {"type": "string", "enum": ["none", *DECLINES]},
+        "decline_reason": {"type": "string", "enum": ["none", *SCREENED_DECLINES]},
         "query": {"type": "string"},
         "problem_reported": {"type": "boolean"},
         "disability_related": {"type": "boolean"},
