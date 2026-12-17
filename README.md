@@ -20,7 +20,7 @@ Changes to the original plan and problems hit at each stage are recorded in [doc
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python src/download.py --date 2026-12-10
 ```
 
@@ -54,7 +54,7 @@ Add `--show-passages` to see the rule text the answer was based on. Each questio
 
 It opens a page with a question box, example questions and the answer with its sources. It uses the same key as above (from the environment, `.env`, or Streamlit secrets) and the tested assistant: keyword search with question rewriting. Questions aren't logged. When Groq's free daily limit runs out (about 45 questions a day at roughly 4,100 tokens each, shared by everyone using the page), it says so instead of showing an error.
 
-To host it on Streamlit Community Cloud, point a new app at this repository with `app.py` as the main file, and add `GROQ_API_KEY = "..."` under the app's Secrets settings. Never commit the key.
+To host it on Streamlit Community Cloud, point a new app at this repository with `app.py` as the main file, and add `GROQ_API_KEY = "..."` under the app's Secrets settings. Never commit the key. Streamlit Community Cloud installs `requirements.txt`, which lists only what the page needs; `requirements-dev.txt` adds the test tools and the embedding library for local work.
 
 ## Run the test set
 

@@ -1,8 +1,7 @@
+# What the demo page (app.py) needs. Streamlit Community Cloud installs this file.
+# For the full project (tests, test runs, other search setups), install requirements-dev.txt.
+streamlit==1.68.0
+groq==1.7.0
 rank-bm25==0.2.2
 snowballstemmer==3.2.1
-pytest==9.2.0
-groq==1.7.0
 textstat==0.7.13
-openpyxl==3.1.5
-fastembed==0.9.1
-streamlit==1.68.0
