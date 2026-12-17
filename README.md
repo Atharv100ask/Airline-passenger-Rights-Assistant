@@ -1,20 +1,17 @@
-# Airline Passenger Rights Assistant (in progress)
+# Airline Passenger Rights Assistant
 
-An assistant that answers travelers' questions about their rights when a flight is cancelled, delayed or oversold, a bag is lost, or they need disability assistance. It answers from the U.S. Department of Transportation's federal rules (14 CFR Parts 250, 254, 259, 260 and 382), cites the section behind each answer, and says where to complain. It uses public rules only, with no personal data, and gives general information, not legal advice.
+**Try it: https://flyer-rights.streamlit.app/**
 
-## Status
+Ask a question about your rights when a flight is cancelled, delayed or oversold, a bag is lost or late, or you need disability assistance. The assistant answers from the U.S. Department of Transportation's federal rules (14 CFR Parts 250, 254, 259, 260 and 382), cites the section behind each answer with a link to the official text, and says where to complain. It uses public rules only, with no personal data, and gives general information, not legal advice.
 
-- [x] Stage 1: Requirements and user stories ([docs/requirements.md](docs/requirements.md), [docs/user_stories.md](docs/user_stories.md))
-- [x] Stage 2: Download the rules and record their dates (`src/download.py`, which writes [data/sources.csv](data/sources.csv); the XML files themselves aren't in the repo)
-- [x] Stage 3: Extract text and split it by section (`src/prepare.py`: 114 sections, 212 chunks of up to 300 words, each tagged with its section and latest change)
-- [x] Stage 4: Keyword search (`src/search.py`: BM25 over each chunk's heading path and text)
-- [x] Stage 5: LLM answers with citations (`src/answer.py`: an open model on Groq answers from the search results, with fixed wording for declines and next steps)
-- [x] Stage 6: Test set and scores (20 hand-checked development questions in [eval/questions.csv](eval/questions.csv), 40 held-out questions kept for the final run in [eval/heldout_questions.csv](eval/heldout_questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`)
-- [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; final runs of both on the held-out set are in `results/heldout_*`, waiting for hand scores)
-- [x] Stage 8: Findings memo ([docs/findings_memo.md](docs/findings_memo.md))
-- [x] Stage 9: Demo page (`app.py`, Streamlit), live at https://flyer-rights.streamlit.app/
+It is a test project, not a finished tool: on 32 held-out test questions, 9 answers were fully correct and most others left out a condition that matters (see the [findings memo](docs/findings_memo.md)). The demo runs on a free AI tier shared by everyone using it, about 45 questions a day; when that runs out, it says so.
 
-Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
+## Documents
+
+- [Requirements](docs/requirements.md) and [user stories](docs/user_stories.md), with acceptance targets set before testing
+- [Test plan](docs/test_plan.md) and the test questions ([development](eval/questions.csv), [held-out](eval/heldout_questions.csv))
+- [Findings memo](docs/findings_memo.md): results against the targets, and how the assistant compares with a plain AI chatbot
+- [Project log](docs/project_log.md): changes to the original plan and problems hit along the way
 
 ## Run it
 
@@ -46,9 +43,7 @@ Answers need a Groq API key. Copy `.env.example` to `.env` and put your key afte
 
 Add `--show-passages` to see the rule text the answer was based on. Each question is added to `logs/answers.csv`, which opens in Excel.
 
-## Try the demo page
-
-Live at https://flyer-rights.streamlit.app/ (Streamlit Community Cloud). To run it locally:
+## Run the demo page locally
 
 ```bash
 .venv/bin/streamlit run app.py
