@@ -3,7 +3,9 @@
 
 # Downloaded eCFR files and generated files (re-downloadable with src/download.py)
 data/raw/
-data/processed/
+data/processed/*
+# The prepared rule text is public federal text; the demo needs it
+!data/processed/chunks.jsonl
 
 # Downloaded search models (src/retrieval.py)
 .cache/

@@ -12,6 +12,7 @@ An assistant that answers travelers' questions about their rights when a flight 
 - [x] Stage 6: Test set and scores (20 hand-checked development questions in [eval/questions.csv](eval/questions.csv), 40 held-out questions kept for the final run in [eval/heldout_questions.csv](eval/heldout_questions.csv), a [test plan](docs/test_plan.md) and `src/run_tests.py`)
 - [ ] Stage 7: Compare search setups and a plain LLM (in progress: keyword, embedding, hybrid and reranked search in `src/retrieval.py`, compared by `src/compare_search.py`; plain-LLM baseline in `src/baseline.py`; final runs of both on the held-out set are in `results/heldout_*`, waiting for hand scores)
 - [x] Stage 8: Findings memo ([docs/findings_memo.md](docs/findings_memo.md))
+- [x] Stage 9: Demo page (`app.py`, Streamlit)
 
 Changes to the original plan and problems hit at each stage are recorded in [docs/project_log.md](docs/project_log.md).
 
@@ -44,6 +45,16 @@ Answers need a Groq API key. Copy `.env.example` to `.env` and put your key afte
 ```
 
 Add `--show-passages` to see the rule text the answer was based on. Each question is added to `logs/answers.csv`, which opens in Excel.
+
+## Try the demo page
+
+```bash
+.venv/bin/streamlit run app.py
+```
+
+It opens a page with a question box, example questions and the answer with its sources. It uses the same key as above (from the environment, `.env`, or Streamlit secrets) and the tested assistant: keyword search with question rewriting. Questions aren't logged. When Groq's free daily limit runs out (about 45 questions a day at roughly 4,100 tokens each, shared by everyone using the page), it says so instead of showing an error.
+
+To host it on Streamlit Community Cloud, point a new app at this repository with `app.py` as the main file, and add `GROQ_API_KEY = "..."` under the app's Secrets settings. Never commit the key.
 
 ## Run the test set
 

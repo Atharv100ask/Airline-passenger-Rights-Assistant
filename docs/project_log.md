@@ -233,3 +233,16 @@ What changed from the original plan, and the problems hit at each stage. Updated
   - The 6 `wrong` answers: four "not found" replies (H03, H13, H24, H28), the H18 wrong decline, and H31, which denied the time limit the 30-minute rule sets. H21, H26 and H29 missed the expected citation but scored `partly`.
   - The plain LLM was never fully correct; its common faults were invented conditions (a 30-seat test, 30-day deadlines) and out-of-date amounts.
 - **Memo filled in.** The bottom line now leads with answer accuracy; failure types and the "before trying it with travelers" list were reordered to match the hand scores.
+
+## Stage 9: Demo page
+
+- **Built `app.py`** (Streamlit): a question box, four example questions, and the frozen assistant's reply shown as `answer.render()` gives it. Kept plain on purpose.
+  - Every page shows the "general information, not legal advice" line (NFR-2), a request not to enter personal details (NFR-1), and the tested accuracy (9 of 32 fully correct), so nobody takes a demo answer as checked.
+  - Questions aren't logged or stored.
+  - The search setup is the tested one (keyword with question rewriting); `src/answer.py` and the search code weren't changed.
+- **Key loading:** the key is read from the environment, then `.env`, then Streamlit secrets. This is done in `app.py`, so the frozen answer code needed no change.
+- **Daily limit:** about 4,100 tokens a question means roughly 45 questions a day on Groq's free tier, shared by all viewers. A rate-limit error shows "the demo has reached its daily limit, try again tomorrow" instead of a traceback; a missing or rejected key and other service errors also get plain messages.
+- **Problem: dollar amounts.** Streamlit reads text between two `$` signs as a math formula, so "$1,075 ... $2,150" would render as garbled math. The page escapes `$` before showing the reply. It also puts each line of the reply in its own paragraph, since Markdown otherwise runs single lines together.
+- **`data/processed/chunks.jsonl` is now committed** (404 KB of public federal rule text), since a hosted copy can't run the download and prepare steps. The other generated files stay ignored.
+- **Checks:** 8 offline tests in `tests/test_app.py` (Streamlit's AppTest, with the assistant replaced by a stand-in): disclaimer and accuracy note shown, answer and sources shown with `$` kept, example buttons, empty question not sent, daily-limit and missing-key messages, key read from Streamlit secrets. One real question was asked on a local run (the bumping example): it answered 400% of the fare up to $2,150, cited 250.5 and 250.9, and showed the next steps, with no server errors.
+- **Not done here:** deploying. Hosting on Streamlit Community Cloud is the owner's step, after the repository is made public or connected.
