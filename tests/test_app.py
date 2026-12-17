@@ -64,7 +64,8 @@ def test_answer_shows_sources_with_dollar_amounts_kept(app):
     assert app.asked == ["I was bumped. What am I owed?"]
     text = shown(app)
     assert "up to \\$2,150" in text  # escaped so it isn't read as a math formula
-    assert "14 CFR 250.5 Amount of denied boarding compensation" in text
+    assert ("14 CFR [250.5](https://www.ecfr.gov/current/title-14/section-250.5) "
+            "Amount of denied boarding compensation") in text
     assert "not legal advice" in text
 
 
@@ -107,3 +108,18 @@ def test_key_is_read_from_streamlit_secrets(app, monkeypatch):
     app.text_area(key="question").input("Do I get a refund?")
     app.button[-1].click().run()
     assert app.asked == ["Do I get a refund?"]
+
+
+def test_section_numbers_link_to_ecfr_and_other_numbers_dont(app, monkeypatch):
+    reply = dict(RESULT, answer=("Yes, within 7 days (14 CFR 260.6(a)(2) and 382.103). A fee "
+                                 "of $1,250.50 isn't a section, and neither is 89 FR 84818."))
+    monkeypatch.setattr(answer, "answer", lambda question, **kwargs: reply)
+    app.text_area(key="question").input("Do I get a refund?")
+    app.button[-1].click().run()
+    text = shown(app)
+    assert "[260.6](https://www.ecfr.gov/current/title-14/section-260.6)(a)(2)" in text
+    assert "[382.103](https://www.ecfr.gov/current/title-14/section-382.103)" in text
+    assert "\\$1,250.50" in text and "section-250.50" not in text
+    assert "89 FR 84818" in text and "2025-01-01" in text  # rule-change notes stay as they are
+    assert "[259.7](" not in text  # no next steps in this reply
+

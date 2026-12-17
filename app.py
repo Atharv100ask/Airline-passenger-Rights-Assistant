@@ -7,6 +7,7 @@ question rewriting) is the frozen version that was tested; this page only shows 
 """
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -43,10 +44,21 @@ def find_key():
     return bool(os.environ.get("GROQ_API_KEY"))
 
 
+# A section number in the five parts covered, such as 250.5 or 382.103. Not part of a larger
+# number: "$1,250.50" and "2.250.5" don't match.
+SECTION = re.compile(r"(?<![\d.,$])\b((?:250|254|259|260|382)\.\d+)\b")
+ECFR_SECTION = "https://www.ecfr.gov/current/title-14/section-{}"
+
+
+def link_sections(text):
+    """Make each section number a link to that section on eCFR, the official online edition."""
+    return SECTION.sub(lambda m: f"[{m[1]}]({ECFR_SECTION.format(m[1])})", text)
+
+
 def to_markdown(text):
-    """The assistant's reply is plain text. Keep its lines apart, and stop dollar amounts
-    being read as math formulas."""
-    lines = [line.replace("$", "\\$") for line in text.splitlines() if line.strip()]
+    """The assistant's reply is plain text. Keep its lines apart, stop dollar amounts being
+    read as math formulas, and link section numbers to eCFR."""
+    lines = [link_sections(line.replace("$", "\\$")) for line in text.splitlines() if line.strip()]
     return "\n\n".join(lines)
 
 
@@ -78,7 +90,8 @@ def use_example(text):
 st.set_page_config(page_title="Airline Passenger Rights Assistant")
 st.title("Airline Passenger Rights Assistant")
 st.write("Ask about U.S. federal rules on flight refunds, bumping, tarmac delays, lost or "
-         "delayed bags, and disability access. Each answer names the rule sections it uses.")
+         "delayed bags, and disability access. Each answer names the rule sections it uses, "
+         "linked to the official text on eCFR.")
 st.info(A.DISCLAIMER + " Don't enter names, booking references or other personal details.")
 st.warning("This is a test project. In testing, only 9 of 32 answers were fully correct; most "
            "others left out a condition that matters. Check the cited rules before relying on "
