@@ -22,3 +22,7 @@ __pycache__/
 # Excel lock files and macOS
 ~$*.xlsx
 .DS_Store
+
+# Streamlit agent skills (links into the local venv, written by `streamlit run`)
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit
